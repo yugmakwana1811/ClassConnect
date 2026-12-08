@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
-import { createSession, destroySession, requireUser } from "@/lib/auth";
+import { destroySession, requireUser } from "@/lib/auth";
 import {
   aiSchema,
   announcementSchema,

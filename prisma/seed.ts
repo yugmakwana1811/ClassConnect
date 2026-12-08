@@ -15,7 +15,7 @@ async function main() {
     : await db.user.findMany({
         where: {
           email: {
-            in: ["teacher@classconnect", "teacher@edugrade.ai"],
+            in: ["teacher@classconnect.ai", "teacher@edugrade.ai"],
           },
         },
       });
@@ -62,7 +62,7 @@ async function main() {
     : await db.user.findMany({
         where: {
           email: {
-            in: ["student@classconnect", "student@edugrade.ai"],
+            in: ["student@classconnect.ai", "student@edugrade.ai"],
           },
         },
       });

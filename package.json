@@ -12,14 +12,15 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check": "npm run db:validate && npm run typecheck && npm run lint && npm test && npm run build",
+    "check": "npm run db:validate && npm run typecheck && npm run lint && npm run check:branding && npm test && npm run build",
     "db:push": "prisma db push",
     "db:validate": "prisma validate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "npm run db:sync && prisma studio",
-    "db:sync": "prisma generate && prisma db push"
+    "db:sync": "prisma generate && prisma db push",
+    "check:branding": "node scripts/check-branding.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",

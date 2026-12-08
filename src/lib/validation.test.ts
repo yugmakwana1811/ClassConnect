@@ -16,7 +16,7 @@ import {
   uploadedPagesSchema,
 } from "./validation";
 
-describe("EduGrade validation", () => {
+describe("Class Connect validation", () => {
   it("normalizes valid class codes", () => {
     expect(joinClassSchema.parse({ code: "acc12d" }).code).toBe("ACC12D");
   });

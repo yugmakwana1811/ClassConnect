@@ -11,11 +11,18 @@ export default async function StudentAssignments() {
       status: { in: ["PUBLISHED", "CLOSED"] },
       class: { enrollments: { some: { studentId: user.studentProfile!.id } } },
     },
-    include: {
-      class: true,
+    select: {
+      id: true,
+      title: true,
+      type: true,
+      dueAt: true,
+      maxMarks: true,
+      status: true,
+      class: { select: { name: true } },
       submissions: {
         where: { studentId: user.studentProfile!.id },
-        include: { result: true },
+        select: { status: true },
+        take: 1,
       },
     },
     orderBy: { dueAt: "asc" },

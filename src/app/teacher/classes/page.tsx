@@ -12,11 +12,20 @@ export default async function TeacherClasses({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
-  const { error } = await searchParams;
-  const user = await requireUser("TEACHER");
+  const [{ error }, user] = await Promise.all([
+    searchParams,
+    requireUser("TEACHER"),
+  ]);
   const classes = await db.classRoom.findMany({
     where: { teacherId: user.teacherProfile!.id },
-    include: { _count: { select: { enrollments: true, assignments: true } } },
+    select: {
+      id: true,
+      name: true,
+      subject: true,
+      grade: true,
+      code: true,
+      _count: { select: { enrollments: true, assignments: true } },
+    },
     orderBy: { createdAt: "desc" },
   });
   return (

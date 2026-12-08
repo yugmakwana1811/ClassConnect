@@ -29,7 +29,32 @@ export async function storedFileResponse(
       !/charset=/i.test(contentType)
     )
       headers.set("Content-Type", `${contentType}; charset=utf-8`);
-    headers.set("Cache-Control", "private, max-age=300");
+    headers.set("Cache-Control", "private, max-age=3600");
+    const varyHeaders = new Set(
+      (headers.get("Vary") ?? "")
+        .split(",")
+        .map((value) => value.trim())
+        .filter(Boolean),
+    );
+    varyHeaders.add("Cookie");
+    headers.set("Vary", [...varyHeaders].join(", "));
+    const etag = headers.get("etag");
+    if (etag) {
+      headers.set("ETag", etag);
+      const ifNoneMatch = request.headers.get("if-none-match");
+      if (
+        ifNoneMatch &&
+        ifNoneMatch.split(",").some((candidate) => {
+          const value = candidate.trim();
+          return (
+            value === "*" ||
+            value.replace(/^W\//, "") === etag.replace(/^W\//, "")
+          );
+        })
+      ) {
+        return new Response(null, { status: 304, headers });
+      }
+    }
     headers.set(
       "Content-Disposition",
       `inline; filename="download"; filename*=UTF-8''${encodeURIComponent(name)}`,

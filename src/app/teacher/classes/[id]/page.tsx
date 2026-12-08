@@ -29,18 +29,53 @@ export default async function ClassDetail({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ error?: string; success?: string }>;
 }) {
-  const [{ id }, { error, success }] = await Promise.all([
+  const [{ id }, { error, success }, user] = await Promise.all([
     params,
     searchParams,
+    requireUser("TEACHER"),
   ]);
-  const user = await requireUser("TEACHER");
   const c = await db.classRoom.findFirst({
     where: { id, teacherId: user.teacherProfile!.id },
-    include: {
-      enrollments: { include: { student: { include: { user: true } } } },
-      assignments: { orderBy: { dueAt: "asc" }, take: 6 },
-      announcements: { orderBy: { publishedAt: "desc" }, take: 3 },
-      resources: { orderBy: { createdAt: "desc" }, take: 3 },
+    select: {
+      id: true,
+      name: true,
+      subject: true,
+      grade: true,
+      description: true,
+      code: true,
+      enrollments: {
+        select: {
+          id: true,
+          student: {
+            select: {
+              rollNumber: true,
+              user: { select: { name: true } },
+            },
+          },
+        },
+      },
+      assignments: {
+        select: {
+          id: true,
+          title: true,
+          type: true,
+          maxMarks: true,
+          dueAt: true,
+          status: true,
+        },
+        orderBy: { dueAt: "asc" },
+        take: 6,
+      },
+      announcements: {
+        select: { id: true, title: true, content: true, publishedAt: true },
+        orderBy: { publishedAt: "desc" },
+        take: 3,
+      },
+      resources: {
+        select: { id: true },
+        orderBy: { createdAt: "desc" },
+        take: 3,
+      },
     },
   });
   if (!c) notFound();

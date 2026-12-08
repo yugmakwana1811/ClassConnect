@@ -95,7 +95,8 @@ export function HoverExpand({
                 src={item.image}
                 alt=""
                 fill
-                loading={index === 0 ? "eager" : "lazy"}
+                loading="lazy"
+                decoding="async"
                 sizes="(max-width: 768px) 100vw, 1200px"
               />
               <span className="hover-expand-shade" />

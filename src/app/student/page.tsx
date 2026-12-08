@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import {
   ArrowRight,
   BookOpenCheck,
@@ -14,33 +15,78 @@ import { learningStreak, topicPerformance } from "@/lib/analytics";
 import { PageHeader, StatCard } from "@/components/ui";
 import { formatDate, relativeDue } from "@/lib/utils";
 
+async function StudentAnnouncements({ studentId }: { studentId: string }) {
+  const announcements = await db.announcement.findMany({
+    where: { class: { enrollments: { some: { studentId } } } },
+    select: {
+      id: true,
+      title: true,
+      class: { select: { name: true } },
+    },
+    orderBy: { publishedAt: "desc" },
+    take: 4,
+  });
+  return (
+      <section className="card card-pad">
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <Megaphone size={18} color="var(--coral)" />
+              <div className="eyebrow">Announcements</div>
+            </div>
+            {announcements.length ? (
+              announcements.slice(0, 2).map((announcement) => (
+                <div
+                  key={announcement.id}
+                  style={{
+                    padding: ".8rem 0",
+                    borderBottom: "1px solid var(--line)",
+                  }}
+                >
+                  <strong style={{ fontSize: ".84rem" }}>
+                    {announcement.title}
+                  </strong>
+                  <div className="hint">{announcement.class.name}</div>
+                </div>
+              ))
+            ) : (
+              <p className="hint">No announcements yet.</p>
+            )}
+      </section>
+  );
+}
+
 export default async function StudentDashboard() {
   const user = await requireUser("STUDENT");
   const studentId = user.studentProfile!.id;
-  const [enrollments, assignments, submissions, announcements, activities] =
+  const [enrollmentCount, assignments, submissions, activities] =
     await Promise.all([
-      db.classEnrollment.findMany({
-        where: { studentId },
-        include: { class: true },
-      }),
+      db.classEnrollment.count({ where: { studentId } }),
       db.assignment.findMany({
         where: {
           status: "PUBLISHED",
           class: { enrollments: { some: { studentId } } },
         },
-        include: { class: true },
+        select: {
+          id: true,
+          title: true,
+          type: true,
+          maxMarks: true,
+          dueAt: true,
+          class: { select: { name: true } },
+        },
         orderBy: { dueAt: "asc" },
       }),
       db.submission.findMany({
         where: { studentId },
-        include: { result: true, assignment: true },
+        select: {
+          assignmentId: true,
+          status: true,
+          updatedAt: true,
+          result: { select: { marks: true, published: true } },
+          assignment: {
+            select: { title: true, maxMarks: true, topic: true },
+          },
+        },
         orderBy: { updatedAt: "desc" },
-      }),
-      db.announcement.findMany({
-        where: { class: { enrollments: { some: { studentId } } } },
-        include: { class: true },
-        orderBy: { publishedAt: "desc" },
-        take: 4,
       }),
       db.activityLog.findMany({
         where: { userId: user.id },
@@ -135,7 +181,7 @@ export default async function StudentDashboard() {
       <div className="facts-strip" aria-label="Supporting student metrics">
         <div className="fact">
           <span>Joined classes</span>
-          <strong>{enrollments.length}</strong>
+          <strong>{enrollmentCount}</strong>
         </div>
         <div className="fact">
           <span>Completed work</span>
@@ -237,30 +283,9 @@ export default async function StudentDashboard() {
               Build a revision plan
             </Link>
           </section>
-          <section className="card card-pad">
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <Megaphone size={18} color="var(--coral)" />
-              <div className="eyebrow">Announcements</div>
-            </div>
-            {announcements.length ? (
-              announcements.slice(0, 2).map((announcement) => (
-                <div
-                  key={announcement.id}
-                  style={{
-                    padding: ".8rem 0",
-                    borderBottom: "1px solid var(--line)",
-                  }}
-                >
-                  <strong style={{ fontSize: ".84rem" }}>
-                    {announcement.title}
-                  </strong>
-                  <div className="hint">{announcement.class.name}</div>
-                </div>
-              ))
-            ) : (
-              <p className="hint">No announcements yet.</p>
-            )}
-          </section>
+          <Suspense fallback={<section className="card card-pad"><p className="hint">Loading announcements…</p></section>}>
+            <StudentAnnouncements studentId={studentId} />
+          </Suspense>
         </aside>
       </div>
     </div>

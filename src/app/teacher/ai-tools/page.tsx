@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import {
   Bot,
   Check,
@@ -71,6 +72,43 @@ const tools = [
     copy: "Warm, concise class communication",
   },
 ];
+async function RecentGenerations({ userId }: { userId: string }) {
+  const recent = await db.aIContentGeneration.findMany({
+    where: { userId },
+    orderBy: { createdAt: "desc" },
+    take: 5,
+    select: { id: true, type: true, approved: true },
+  });
+  return (
+    <div className="card card-pad" style={{ marginTop: "1rem" }}>
+      <div className="eyebrow">Recent generations</div>
+      {recent.length ? (
+        recent.map((generation) => (
+          <a
+            href={`/teacher/ai-tools?generation=${generation.id}`}
+            key={generation.id}
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              padding: ".7rem 0",
+              borderBottom: "1px solid var(--line)",
+            }}
+          >
+            <span style={{ fontWeight: 750, fontSize: ".84rem" }}>
+              {generation.type.replaceAll("_", " ").toLowerCase()}
+            </span>
+            <span className={`badge ${generation.approved ? "badge-teal" : ""}`}>
+              {generation.approved ? "reviewed" : "draft"}
+            </span>
+          </a>
+        ))
+      ) : (
+        <p className="hint">No drafts yet.</p>
+      )}
+    </div>
+  );
+}
+
 export default async function AITools({
   searchParams,
 }: {
@@ -87,13 +125,9 @@ export default async function AITools({
   const output = generation
     ? await db.aIContentGeneration.findFirst({
         where: { id: generation, userId: user.id },
+        select: { id: true, output: true, provider: true, approved: true },
       })
     : null;
-  const recent = await db.aIContentGeneration.findMany({
-    where: { userId: user.id },
-    orderBy: { createdAt: "desc" },
-    take: 5,
-  });
   return (
     <div className="page">
       <PageHeader
@@ -308,32 +342,9 @@ export default async function AITools({
               </div>
             </div>
           )}
-          <div className="card card-pad" style={{ marginTop: "1rem" }}>
-            <div className="eyebrow">Recent generations</div>
-            {recent.length ? (
-              recent.map((g) => (
-                <a
-                  href={`/teacher/ai-tools?generation=${g.id}`}
-                  key={g.id}
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    padding: ".7rem 0",
-                    borderBottom: "1px solid var(--line)",
-                  }}
-                >
-                  <span style={{ fontWeight: 750, fontSize: ".84rem" }}>
-                    {g.type.replaceAll("_", " ").toLowerCase()}
-                  </span>
-                  <span className={`badge ${g.approved ? "badge-teal" : ""}`}>
-                    {g.approved ? "reviewed" : "draft"}
-                  </span>
-                </a>
-              ))
-            ) : (
-              <p className="hint">No drafts yet.</p>
-            )}
-          </div>
+          <Suspense fallback={<div className="card card-pad" style={{ marginTop: "1rem" }}><p className="hint">Loading recent generations…</p></div>}>
+            <RecentGenerations userId={user.id} />
+          </Suspense>
         </section>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import {
   AlertTriangle,
   BarChart3,
@@ -14,31 +15,102 @@ import { PageHeader, StatCard } from "@/components/ui";
 
 export default async function TeacherAnalytics() {
   const user = await requireUser("TEACHER");
-  const teacherId = user.teacherProfile!.id;
-  const [assignments, submissions, attendance, quizAttempts, generations] =
-    await Promise.all([
-      db.assignment.findMany({
-        where: { class: { teacherId } },
-        include: {
-          _count: { select: { submissions: true } },
-          class: { include: { _count: { select: { enrollments: true } } } },
+  return (
+    <div className="page">
+      <PageHeader
+        eyebrow="Teacher analytics"
+        title="Signals for your next teaching move"
+        description="These patterns use current classroom records. Use them to support professional judgment, and check small samples against classroom evidence."
+      />
+      <Suspense fallback={<div className="card card-pad"><p className="hint">Loading classroom analytics and insight panels…</p></div>}>
+        <TeacherAnalyticsPanels
+          teacherId={user.teacherProfile!.id}
+          userId={user.id}
+        />
+      </Suspense>
+    </div>
+  );
+}
+
+async function TeacherAnalyticsPanels({
+  teacherId,
+  userId,
+}: {
+  teacherId: string;
+  userId: string;
+}) {
+  const [
+    assignments,
+    submissions,
+    submissionStatuses,
+    attendanceStatuses,
+    quizAttemptGroups,
+    quizQuestionGroups,
+    generations,
+  ] = await Promise.all([
+    db.assignment.findMany({
+      where: { class: { teacherId } },
+      select: {
+        _count: { select: { submissions: true } },
+        class: { select: { _count: { select: { enrollments: true } } } },
+      },
+    }),
+    db.submission.findMany({
+      where: { assignment: { class: { teacherId } } },
+      select: {
+        status: true,
+        result: { select: { marks: true, published: true } },
+        assignment: {
+          select: { maxMarks: true, topic: true, title: true },
         },
-      }),
-      db.submission.findMany({
-        where: { assignment: { class: { teacherId } } },
-        include: {
-          result: true,
-          assignment: true,
-          student: { include: { user: true } },
-        },
-      }),
-      db.attendanceRecord.findMany({ where: { class: { teacherId } } }),
-      db.quizAttempt.findMany({
-        where: { quiz: { class: { teacherId } } },
-        include: { quiz: { include: { questions: true } } },
-      }),
-      db.aIContentGeneration.count({ where: { userId: user.id } }),
-    ]);
+        student: { select: { user: { select: { name: true } } } },
+      },
+    }),
+    db.submission.groupBy({
+      by: ["status"],
+      where: { assignment: { class: { teacherId } } },
+      _count: { _all: true },
+    }),
+    db.attendanceRecord.groupBy({
+      by: ["status"],
+      where: { class: { teacherId } },
+      _count: { _all: true },
+    }),
+    db.quizAttempt.groupBy({
+      by: ["quizId"],
+      where: { quiz: { class: { teacherId } } },
+      _count: { _all: true },
+      _sum: { score: true },
+    }),
+    db.quizQuestion.groupBy({
+      by: ["quizId"],
+      where: { quiz: { class: { teacherId } } },
+      _sum: { marks: true },
+    }),
+    db.aIContentGeneration.count({ where: { userId } }),
+  ]);
+  const submissionCountByStatus = new Map(
+    submissionStatuses.map((item) => [item.status, item._count._all]),
+  );
+  const attendanceCountByStatus = new Map(
+    attendanceStatuses.map((item) => [item.status, item._count._all]),
+  );
+  const quizMarksById = new Map(
+    quizQuestionGroups.map((item) => [item.quizId, item._sum.marks ?? 0]),
+  );
+  const quizAttemptsCount = quizAttemptGroups.reduce(
+    (sum, item) => sum + item._count._all,
+    0,
+  );
+  const quizMaximum = quizAttemptGroups.reduce(
+    (sum, item) =>
+      sum + (quizMarksById.get(item.quizId) ?? 0) * item._count._all,
+    0,
+  );
+  const quizScore = quizAttemptGroups.reduce(
+    (sum, item) => sum + Number(item._sum.score ?? 0),
+    0,
+  );
   const scored = submissions.filter(
     (submission) => submission.result?.published,
   );
@@ -62,11 +134,13 @@ export default async function TeacherAnalytics() {
   const completionRate = expected
     ? Math.round((completed / expected) * 100)
     : 0;
-  const present = attendance.filter(
-    (record) => record.status === "PRESENT",
-  ).length;
-  const attendanceRate = attendance.length
-    ? Math.round((present / attendance.length) * 100)
+  const present = attendanceCountByStatus.get("PRESENT") ?? 0;
+  const attendanceTotal = attendanceStatuses.reduce(
+    (sum, item) => sum + item._count._all,
+    0,
+  );
+  const attendanceRate = attendanceTotal
+    ? Math.round((present / attendanceTotal) * 100)
     : 0;
   const studentsNeedingAttention = [
     ...new Set(
@@ -87,29 +161,12 @@ export default async function TeacherAnalytics() {
       maxMarks: submission.assignment.maxMarks,
     })),
   );
-  const quizMaximum = quizAttempts.reduce(
-    (sum, attempt) =>
-      sum +
-      attempt.quiz.questions.reduce(
-        (inner, question) => inner + question.marks,
-        0,
-      ),
-    0,
-  );
-  const quizScore = quizAttempts.reduce(
-    (sum, attempt) => sum + Number(attempt.score),
-    0,
-  );
   const quizAccuracy = quizMaximum
     ? Math.round((quizScore / quizMaximum) * 100)
     : 0;
+
   return (
-    <div className="page">
-      <PageHeader
-        eyebrow="Teacher analytics"
-        title="Signals for your next teaching move"
-        description="These patterns use current classroom records. Use them to support professional judgment, and check small samples against classroom evidence."
-      />
+    <>
       <div className="grid-auto">
         <StatCard
           label="Class average"
@@ -126,9 +183,7 @@ export default async function TeacherAnalytics() {
         <StatCard
           label="Pending submissions"
           value={
-            submissions.filter(
-              (submission) => submission.status === "SUBMITTED",
-            ).length
+submissionCountByStatus.get("SUBMITTED") ?? 0
           }
           icon={Clock3}
           tone="coral"
@@ -136,9 +191,8 @@ export default async function TeacherAnalytics() {
         <StatCard
           label="Checked submissions"
           value={
-            submissions.filter((submission) =>
-              ["REVIEWED", "PUBLISHED"].includes(submission.status),
-            ).length
+(submissionCountByStatus.get("REVIEWED") ?? 0) +
+            (submissionCountByStatus.get("PUBLISHED") ?? 0)
           }
           icon={CheckCircle2}
         />
@@ -164,7 +218,7 @@ export default async function TeacherAnalytics() {
         />
         <StatCard
           label="Attendance"
-          value={attendance.length ? `${attendanceRate}%` : "—"}
+          value={attendanceTotal ? `${attendanceRate}%` : "—"}
           detail={`${present} present records`}
           icon={Users}
         />
@@ -279,12 +333,13 @@ export default async function TeacherAnalytics() {
           )}
           <h3 style={{ marginTop: "1.5rem" }}>Quiz performance</h3>
           <p className="hint">
-            {quizAttempts.length
-              ? `${quizAttempts.length} attempts recorded · ${quizAccuracy}% overall accuracy.`
+            {quizAttemptsCount
+              ? `${quizAttemptsCount} attempts recorded · ${quizAccuracy}% overall accuracy.`
               : "No quiz attempts yet; publish a quiz for a quick concept check."}
           </p>
         </section>
       </div>
-    </div>
+
+    </>
   );
 }

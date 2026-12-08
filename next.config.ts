@@ -2,7 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   turbopack: { root: process.cwd() },
-  experimental: { serverActions: { bodySizeLimit: "4mb" } },
+  images: { formats: ["image/avif", "image/webp"] },
+  experimental: {
+    serverActions: { bodySizeLimit: "4mb" },
+    optimizePackageImports: ["lucide-react", "motion"],
+  },
   async headers() {
     const productionHeaders =
       process.env.NODE_ENV === "production"

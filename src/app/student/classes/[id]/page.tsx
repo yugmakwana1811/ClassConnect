@@ -28,15 +28,28 @@ export default async function StudentClass({
       id,
       enrollments: { some: { studentId: user.studentProfile!.id } },
     },
-    include: {
-      teacher: { include: { user: true } },
+    select: {
+      id: true,
+      name: true,
+      subject: true,
+      grade: true,
+      description: true,
+      teacher: { select: { user: { select: { name: true } } } },
       assignments: {
         where: { status: "PUBLISHED" },
+        select: { id: true, title: true, type: true, maxMarks: true, dueAt: true },
         orderBy: { dueAt: "asc" },
       },
-      resources: { orderBy: { createdAt: "desc" } },
-      announcements: { orderBy: { publishedAt: "desc" }, take: 5 },
-      quizzes: { where: { published: true } },
+      resources: {
+        select: { id: true, title: true, type: true },
+        orderBy: { createdAt: "desc" },
+      },
+      announcements: {
+        select: { id: true, title: true, content: true, publishedAt: true },
+        orderBy: { publishedAt: "desc" },
+        take: 5,
+      },
+      quizzes: { where: { published: true }, select: { id: true } },
     },
   });
   if (!c) notFound();

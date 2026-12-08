@@ -20,7 +20,7 @@ export function CinematicController() {
       "(prefers-reduced-motion: reduce)",
     ).matches;
     const storedPreference = window.localStorage.getItem(
-      "edugrade-cinematic-motion",
+      "classconnect-cinematic-motion",
     );
     const frame = window.requestAnimationFrame(() => {
       setMotionEnabled(
@@ -122,7 +122,7 @@ export function CinematicController() {
     setMotionEnabled((current) => {
       const next = !current;
       window.localStorage.setItem(
-        "edugrade-cinematic-motion",
+        "classconnect-cinematic-motion",
         next ? "on" : "off",
       );
       return next;

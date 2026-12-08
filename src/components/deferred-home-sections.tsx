@@ -41,9 +41,9 @@ function DeferredBlock({
     const element = ref.current;
     if (!element) return;
 
-    if (!("IntersectionObserver" in window)) {
-      const fallback = window.setTimeout(() => setIsReady(true), 0);
-      return () => window.clearTimeout(fallback);
+    if (typeof IntersectionObserver === "undefined") {
+      const fallback = globalThis.setTimeout(() => setIsReady(true), 0);
+      return () => globalThis.clearTimeout(fallback);
     }
 
     const observer = new IntersectionObserver(

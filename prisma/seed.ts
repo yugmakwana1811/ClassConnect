@@ -4,16 +4,43 @@ import bcrypt from "bcryptjs";
 const db = new PrismaClient();
 
 async function main() {
-  const passwordHash = await bcrypt.hash("EduGrade@123", 12);
-  const teacher = await db.user.upsert({
-    where: { email: "teacher@edugrade.ai" },
-    update: { passwordHash },
-    create: { id: "demo-teacher-user", email: "teacher@edugrade.ai", passwordHash, name: "Meera Sharma", role: Role.TEACHER },
+  const teacherPasswordHash = await bcrypt.hash("ClassConnect@123", 12);
+  const studentPasswordHash = await bcrypt.hash("EduGrade@123", 12);
+
+  // Migrate the existing demo teacher in place so its profile, classes, and work remain linked.
+  const currentTeacher = await db.user.findUnique({
+    where: { email: "teacher@classconnect.ai" },
   });
+  const legacyTeacher = currentTeacher
+    ? null
+    : await db.user.findUnique({ where: { email: "teacher@edugrade.ai" } });
+  const teacher = currentTeacher
+    ? await db.user.update({
+        where: { id: currentTeacher.id },
+        data: { passwordHash: teacherPasswordHash },
+      })
+    : legacyTeacher
+      ? await db.user.update({
+          where: { id: legacyTeacher.id },
+          data: {
+            email: "teacher@classconnect.ai",
+            passwordHash: teacherPasswordHash,
+          },
+        })
+      : await db.user.create({
+          data: {
+            id: "demo-teacher-user",
+            email: "teacher@classconnect.ai",
+            passwordHash: teacherPasswordHash,
+            name: "Meera Sharma",
+            role: Role.TEACHER,
+          },
+        });
+
   const student = await db.user.upsert({
     where: { email: "student@edugrade.ai" },
-    update: { passwordHash },
-    create: { id: "demo-student-user", email: "student@edugrade.ai", passwordHash, name: "Arjun Mehta", role: Role.STUDENT },
+    update: { passwordHash: studentPasswordHash },
+    create: { id: "demo-student-user", email: "student@edugrade.ai", passwordHash: studentPasswordHash, name: "Arjun Mehta", role: Role.STUDENT },
   });
   const teacherProfile = await db.teacherProfile.upsert({ where: { userId: teacher.id }, update: {}, create: { id: "demo-teacher-profile", userId: teacher.id, school: "Vidya Bharati Senior Secondary School", subject: "Accountancy" } });
   const studentProfile = await db.studentProfile.upsert({ where: { userId: student.id }, update: {}, create: { id: "demo-student-profile", userId: student.id, school: "Vidya Bharati Senior Secondary School", grade: "12", rollNumber: "12-C-17" } });
@@ -77,7 +104,7 @@ async function main() {
     { userId: teacher.id, action: "Generated lesson plan", entityType: "AIContentGeneration" },
     { userId: student.id, action: "Viewed feedback", entityType: "Result", entityId: submission.id },
   ] });
-  console.log("EduGrade AI demo data seeded. Password for both accounts: EduGrade@123");
+  console.log("ClassConnect demo data seeded.");
 }
 
 main().finally(() => db.$disconnect());

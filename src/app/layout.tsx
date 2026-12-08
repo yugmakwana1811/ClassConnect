@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { AppWarmup } from "@/components/app-warmup";
+
+// Keep server rendering close to the primary Indian user base and the
+// configured Asia-Pacific database region.
+export const preferredRegion = "bom1";
 
 export const metadata: Metadata = {
-  title: { default: "EduGrade AI", template: "%s · EduGrade AI" },
+  title: { default: "Class Connect", template: "%s · Class Connect" },
   description: "Smart Teaching. Faster Feedback. Better Learning.",
-  applicationName: "EduGrade AI",
+  applicationName: "Class Connect",
 };
 export default function RootLayout({
   children,
@@ -13,7 +16,6 @@ export default function RootLayout({
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body>
-        <AppWarmup routes={["/login", "/register", "/about"]} />
         {children}
       </body>
     </html>

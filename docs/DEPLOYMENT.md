@@ -1,18 +1,18 @@
-# EduGrade AI deployment
+# Class Connect deployment
 
-EduGrade AI is a Next.js 16 application designed for Node.js 24, PostgreSQL, and private object storage. The production deployment currently uses Vercel, Neon Postgres, and private Vercel Blob storage.
+Class Connect is a Next.js 16 application designed for Node.js 24, PostgreSQL, and private object storage. The production deployment uses Vercel in the Mumbai (`bom1`) region, Neon Postgres, and private Vercel Blob storage.
 
 ## Required environment variables
 
 Copy `.env.example` to `.env.local` for local development. Never commit `.env.local` or paste production values into source code.
 
 - `DATABASE_URL`: pooled PostgreSQL connection string with TLS enabled. The runtime applies a 15-second minimum connection and pool timeout for Neon cold starts, while preserving explicitly higher or unlimited values.
-- `AUTH_SECRET`: at least 32 random bytes; signs session-token hashes and authentication throttle keys.
+- `AUTH_SECRET`: required in every environment and must contain at least 32 random bytes; signs session-token hashes and authentication throttle keys. Never rely on a source-code default.
 - Private `Vercel Blob` store: connect a private Blob store to the Vercel project and its production environment. Vercel supplies `BLOB_STORE_ID` and request-scoped OIDC authentication; the application uses these automatically. `BLOB_READ_WRITE_TOKEN` remains supported for local development and non-Vercel deployments, but is not required for a connected Vercel project.
 - `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`: stable 32-byte base64 key shared by all production instances.
 - `OPENROUTER_API_KEY`: optional server-only OpenRouter credential. The app uses deterministic, teacher-safe fallback generation when absent. The backend always requests `nvidia/nemotron-3-ultra-550b-a55b:free`; there is no model-selection environment variable or client input.
 
-Generate application secrets locally with `openssl rand -base64 32`. Add values through `vercel env add` or the Vercel project settings; do not pass secret values on a command line that is recorded in shell history. Never commit an OpenRouter key or expose it with a `NEXT_PUBLIC_` prefix.
+Generate each application secret locally with `openssl rand -base64 32`. Set values in `.env.local` for local development and through Vercel's encrypted environment-variable settings for deployments. Do not paste production values into source code, commit `.env` files, pass secrets on command lines, or expose them with a `NEXT_PUBLIC_` prefix. Keep only the non-secret placeholders in `.env.example`.
 
 ## Fresh environment
 

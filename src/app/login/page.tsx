@@ -7,9 +7,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { Alert } from "@/components/ui";
-import { SubmitButton } from "@/components/submit-button";
-import { loginAction } from "@/app/actions";
-import { PasswordField } from "@/components/password-field";
+import { loginAction } from "./actions";
 
 export default async function Login({
   searchParams,
@@ -46,16 +44,18 @@ export default async function Login({
             </label>
             <label>
               <span className="label">Password</span>
-              <PasswordField
+              <input
+                className="field"
                 name="password"
+                type="password"
                 autoComplete="current-password"
                 minLength={8}
                 required
               />
             </label>
-            <SubmitButton pendingText="Opening workspace…">
+            <button type="submit" className="btn btn-primary">
               Sign in securely
-            </SubmitButton>
+            </button>
           </form>
           <details className="auth-preview">
             <summary>

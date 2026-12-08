@@ -1,6 +1,5 @@
 "use server";
 
-import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
@@ -14,7 +13,6 @@ import {
   classSchema,
   generatedContentSchema,
   joinClassSchema,
-  loginSchema,
   resourceSchema,
   reviewSchema,
   submissionNoteSchema,
@@ -28,27 +26,6 @@ import {
   verifyPrivateUpload,
 } from "@/lib/storage";
 import type { AIContentType } from "@prisma/client";
-import {
-  assertAuthAllowed,
-  authThrottleKey,
-  clearAuthFailures,
-  recordAuthFailure,
-} from "@/lib/auth-throttle";
-
-const DUMMY_PASSWORD_HASH =
-  "$2b$12$2gwD2filJ2VA7OTnAXsmYeuBOMe30gvzLn2EKcRFC34OEEzD75EoC";
-
-const DEMO_PASSWORD = "ClassConnect@123";
-const DEMO_ACCOUNT_MIGRATIONS = {
-  "teacher@classconnect.ai": {
-    legacyEmail: "teacher@edugrade.ai",
-    role: "TEACHER",
-  },
-  "student@classconnect.ai": {
-    legacyEmail: "student@edugrade.ai",
-    role: "STUDENT",
-  },
-} as const;
 
 function text(form: FormData, key: string) {
   return String(form.get(key) ?? "");
@@ -72,91 +49,6 @@ async function uniqueClassCode() {
     ).join("");
   } while (await db.classRoom.findUnique({ where: { code } }));
   return code;
-}
-
-export async function loginAction(form: FormData) {
-  const result = loginSchema.safeParse({
-    email: text(form, "email"),
-    password: text(form, "password"),
-  });
-  if (!result.success)
-    fail("/login", result.error.issues[0]?.message ?? "Check your details.");
-  let user;
-  const throttleKey = await authThrottleKey("login", result.data.email);
-  try {
-    await assertAuthAllowed(throttleKey);
-    user = await db.user.findUnique({ where: { email: result.data.email } });
-
-    // Existing production databases may still contain the previous demo email
-    // or a demo hash created before the credential change. Upgrade only the
-    // two known demo accounts when the published demo password is supplied.
-    const demoAccount =
-      DEMO_ACCOUNT_MIGRATIONS[
-        result.data.email as keyof typeof DEMO_ACCOUNT_MIGRATIONS
-      ];
-    if (demoAccount && result.data.password === DEMO_PASSWORD) {
-      if (!user) {
-        const legacyUser = await db.user.findUnique({
-          where: { email: demoAccount.legacyEmail },
-        });
-        if (legacyUser?.role === demoAccount.role) {
-          const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 12);
-          user = await db.user.update({
-            where: { id: legacyUser.id },
-            data: { email: result.data.email, passwordHash },
-          });
-          await db.session.deleteMany({ where: { userId: user.id } });
-        }
-      } else if (user.role === demoAccount.role) {
-        const existingHashMatches = await bcrypt.compare(
-          DEMO_PASSWORD,
-          user.passwordHash,
-        );
-        if (!existingHashMatches) {
-          const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 12);
-          user = await db.user.update({
-            where: { id: user.id },
-            data: { passwordHash },
-          });
-          await db.session.deleteMany({ where: { userId: user.id } });
-        }
-      }
-    }
-
-    const passwordMatches = await bcrypt.compare(
-      result.data.password,
-      user?.passwordHash ?? DUMMY_PASSWORD_HASH,
-    );
-    if (!user || !passwordMatches) {
-      await recordAuthFailure(throttleKey);
-      fail("/login", "Email or password is incorrect.");
-    }
-    await clearAuthFailures(throttleKey);
-    await createSession(user.id);
-  } catch (error) {
-    if (error && typeof error === "object" && "digest" in error) throw error;
-    if (error instanceof Error && error.message.startsWith("Too many attempts"))
-      fail("/login", error.message);
-    console.error(
-      "[EduGrade] Login service failure",
-      error instanceof Error ? error.message : "Unknown error",
-    );
-    fail(
-      "/login",
-      "Sign-in is temporarily unavailable because the data service is not connected. Please try again shortly.",
-    );
-  }
-  try {
-    await db.activityLog.create({
-      data: { userId: user.id, action: "Signed in", entityType: "Session" },
-    });
-  } catch (error) {
-    console.error(
-      "[EduGrade] Sign-in activity logging failed",
-      error instanceof Error ? error.message : "Unknown error",
-    );
-  }
-  redirect(user.role === "TEACHER" ? "/teacher" : "/student");
 }
 
 export async function logoutAction() {

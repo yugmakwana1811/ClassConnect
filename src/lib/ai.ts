@@ -166,8 +166,15 @@ export async function generateAI(
   input: GenerateInput,
 ): Promise<GenerateResult> {
   const apiKey = process.env.OPENROUTER_API_KEY?.trim();
-  if (!apiKey)
-    return { content: fallback(input), provider: "deterministic-fallback" };
+  if (!apiKey) {
+    console.error(
+      "[EduGrade AI] OPENROUTER_API_KEY is missing or empty in this deployment.",
+    );
+    return {
+      content: fallback(input),
+      provider: "deterministic-fallback:missing-api-key",
+    };
+  }
 
   const systemPrompt =
     input.audience === "student"
@@ -204,31 +211,76 @@ export async function generateAI(
     "Prioritise accuracy and completeness over brevity. Do not merely list tasks the user should do; produce the actual requested material."
   ].filter(Boolean).join("\n\n");
 
-  for (const model of getAIModelCandidates(input)) {
+  const models = getAIModelCandidates(input);
+  const deadline = Date.now() + 240_000;
+  let failureCode = "unknown";
+
+  for (let index = 0; index < models.length; index += 1) {
+    const model = models[index]!;
+    const remainingMs = deadline - Date.now();
+    if (remainingMs <= 5_000) {
+      failureCode = "timeout";
+      break;
+    }
+
+    // Detailed revision resources need more time than short explanations.
+    // Reserve part of the invocation for the free-model fallback.
+    const reserveForFallbackMs = index < models.length - 1 ? 5_000 : 0;
+    const timeoutMs = Math.min(
+      input.type === "REVISION_HELP" ? 210_000 : 120_000,
+      remainingMs - reserveForFallbackMs,
+    );
+
     try {
-      const content = await requestOpenRouter(apiKey, model, systemPrompt, userPrompt);
+      const content = await requestOpenRouter(
+        apiKey,
+        model,
+        systemPrompt,
+        userPrompt,
+        timeoutMs,
+      );
       return {
         content,
         provider: `openrouter:${model.id}`,
       };
     } catch (error) {
-      console.warn(
-        `[EduGrade AI] OpenRouter model ${model.id} failed:`,
-        error instanceof Error ? error.message : "Unknown provider error",
-      );
+      failureCode = failureCodeFor(error);
+      console.error("[EduGrade AI] OpenRouter model request failed.", {
+        modelId: model.id,
+        failureCode,
+        error: error instanceof Error ? error.message : "Unknown provider error",
+      });
       if (error instanceof OpenRouterError && error.stopFailover) break;
     }
   }
 
-  console.warn(
-    "[EduGrade AI] OpenRouter models were unavailable; deterministic fallback returned.",
+  console.error(
+    "[EduGrade AI] Live generation failed; returning the editable offline fallback.",
+    { failureCode },
   );
-  return { content: fallback(input), provider: "deterministic-fallback" };
+  return {
+    content: fallback(input),
+    provider: `deterministic-fallback:${failureCode}`,
+  };
+}
+
+function failureCodeFor(error: unknown): string {
+  if (error instanceof OpenRouterError) return error.failureCode;
+  if (
+    error instanceof Error &&
+    (error.name === "TimeoutError" ||
+      error.name === "AbortError" ||
+      /timed? ?out|timeout|aborted/i.test(error.message))
+  ) {
+    return "timeout";
+  }
+  return "network-error";
 }
 
 class OpenRouterError extends Error {
   constructor(
     message: string,
+    readonly failureCode = "unknown",
     readonly stopFailover = false,
   ) {
     super(message);
@@ -241,13 +293,14 @@ async function requestOpenRouter(
   model: AIModelConfig,
   systemPrompt: string,
   userPrompt: string,
+  timeoutMs: number,
 ): Promise<string> {
   const response = await fetch(OPENROUTER_ENDPOINT, {
     method: "POST",
     headers: {
       Authorization: "Bearer " + apiKey,
       "Content-Type": "application/json",
-      "X-OpenRouter-Title": "EduGrade AI",
+      "X-Title": "EduGrade AI",
     },
     body: JSON.stringify({
       model: model.id,
@@ -257,9 +310,10 @@ async function requestOpenRouter(
       ],
       max_tokens: model.maxTokens,
       ...(model.reasoning ? { reasoning: model.reasoning } : {}),
+      provider: { allow_fallbacks: true },
       temperature: model.temperature,
     }),
-    signal: AbortSignal.timeout(35_000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
 
   const data: unknown = await response.json().catch(() => null);
@@ -270,33 +324,57 @@ async function requestOpenRouter(
         : null;
     const info =
       errorObject && typeof errorObject === "object"
-        ? (errorObject as { message?: unknown; metadata?: { limit_source?: unknown } })
+        ? (errorObject as {
+            message?: unknown;
+            metadata?: Record<string, unknown>;
+          })
         : null;
-    const message =
+    const rawMessage =
       typeof info?.message === "string"
-        ? info.message.slice(0, 180)
+        ? info.message
         : "No provider details returned";
+    const message = rawMessage.slice(0, 180);
+    const metadata = info?.metadata ?? {};
     const limitSource =
-      typeof info?.metadata?.limit_source === "string"
-        ? info.metadata.limit_source
-        : "";
+      typeof metadata.limit_source === "string" ? metadata.limit_source : "";
     const accountWideLimit =
       limitSource.startsWith("openrouter_free_tier_per_minute") ||
       limitSource.startsWith("openrouter_free_tier_daily");
+    const noAllowedProviders =
+      /no allowed providers/i.test(rawMessage) ||
+      metadata.failed_routing_step === "Filter by Allowed Providers";
+    const failureCode = noAllowedProviders
+      ? "provider-not-allowed"
+      : accountWideLimit || response.status === 429
+        ? "rate-limited"
+        : response.status === 401
+          ? "invalid-api-key"
+          : response.status === 402
+            ? "account-or-billing-limit"
+            : response.status >= 500
+              ? "upstream-unavailable"
+              : "request-rejected";
+    // Provider/model restrictions may be specific to Nemotron. Give the
+    // configured OpenRouter free-model router a chance before falling back.
     const stopFailover =
-      [401, 402, 403].includes(response.status) || accountWideLimit;
+      response.status === 401 || response.status === 402 || accountWideLimit;
     throw new OpenRouterError(
       "OpenRouter request failed (" +
         response.status +
         (limitSource ? ", " + limitSource : "") +
         "): " +
         message,
+      failureCode,
       stopFailover,
     );
   }
 
   const content = readContent(data);
-  if (!content) throw new OpenRouterError("OpenRouter returned no usable text content");
+  if (!content)
+    throw new OpenRouterError(
+      "OpenRouter returned no usable text content",
+      "empty-response",
+    );
   return content;
 }
 

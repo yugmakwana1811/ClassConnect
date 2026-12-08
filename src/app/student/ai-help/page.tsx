@@ -9,7 +9,13 @@ import { Alert, PageHeader, SafetyNote } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { GradeSubjectFields } from "@/components/education-selects";
 import { normalizeCbseGrade } from "@/lib/education";
-import { aiProviderLabel } from "@/lib/ai-routing";
+import {
+  aiProviderFallbackMessage,
+  aiProviderLabel,
+  isOfflineAIProvider,
+} from "@/lib/ai-routing";
+
+export const maxDuration = 240;
 export default async function AIHelp({
   searchParams,
 }: {
@@ -123,15 +129,14 @@ export default async function AIHelp({
           {output ? (
             <>
               <span className="badge badge-coral">
-                <Bot size={13} /> {output.provider === "deterministic-fallback" ? "Offline template" : "Live AI response"}
+                <Bot size={13} /> {isOfflineAIProvider(output.provider) ? "Offline template" : "Live AI response"}
               </span>
               <span className="hint" style={{ marginLeft: ".55rem" }}>
                 {aiProviderLabel(output.provider)}
               </span>
-              {output.provider === "deterministic-fallback" && (
+              {isOfflineAIProvider(output.provider) && (
                 <p className="hint" role="status">
-                  Live AI was unavailable, so EduGrade created an editable safe
-                  fallback.
+                  {aiProviderFallbackMessage(output.provider)}
                 </p>
               )}
               <h2

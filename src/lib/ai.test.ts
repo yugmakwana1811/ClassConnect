@@ -18,7 +18,7 @@ describe("AI service", () => {
       grade: "12",
       audience: "student",
     });
-    expect(result.provider).toBe("deterministic-fallback");
+    expect(result.provider).toBe("deterministic-fallback:missing-api-key");
     expect(result.content).toContain("Three-session revision timetable");
     expect(result.content).toContain("Practice questions");
     expect(result.content).toContain("Complete answer key");
@@ -56,6 +56,8 @@ describe("AI service", () => {
     const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
     expect(body.model).toBe(AI_MODELS.reasoning.id);
     expect(body.max_tokens).toBeGreaterThanOrEqual(7_000);
+    expect(body.provider).toEqual({ allow_fallbacks: true });
+    expect(fetchMock.mock.calls[0]?.[1]?.signal).toBeDefined();
     expect(body.messages[1].content).toContain("exactly 10 exam-style questions");
     expect(body.messages[1].content).toContain("complete answer key");
     expect(body.messages[1].content).toContain("Revenue Deficit");
@@ -100,7 +102,37 @@ describe("AI service", () => {
       grade: "12",
     });
     expect(fetchMock).toHaveBeenCalledOnce();
-    expect(result.provider).toBe("deterministic-fallback");
+    expect(result.provider).toBe("deterministic-fallback:rate-limited");
+  });
+
+  it("falls through when Nemotron is blocked by the OpenRouter provider allowlist", async () => {
+    vi.stubEnv("OPENROUTER_API_KEY", "test-key-not-a-real-secret");
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const fetchMock = vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        error: {
+          code: 404,
+          message: "No allowed providers are available for the selected model.",
+          metadata: {
+            available_providers: ["nvidia"],
+            failed_routing_step: "Filter by Allowed Providers",
+          },
+        },
+      }), { status: 404 }))
+      .mockResolvedValueOnce(new Response(
+        JSON.stringify({ choices: [{ message: { content: "Fallback model answer" } }] }),
+        { status: 200 },
+      ));
+    const result = await generateAI({
+      type: "EXPLANATION",
+      topic: "Government Budget",
+      subject: "Economics",
+      grade: "12",
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body)).model).toBe("openrouter/free");
+    expect(result.content).toBe("Fallback model answer");
+    expect(result.provider).toBe("openrouter:openrouter/free");
   });
 
   it("tries OpenRouter's dynamic free router after fixed models fail", async () => {

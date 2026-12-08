@@ -19,7 +19,13 @@ import {
 import { Alert, PageHeader, SafetyNote } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { GradeSubjectFields } from "@/components/education-selects";
-import { aiProviderLabel } from "@/lib/ai-routing";
+import {
+  aiProviderFallbackMessage,
+  aiProviderLabel,
+  isOfflineAIProvider,
+} from "@/lib/ai-routing";
+
+export const maxDuration = 240;
 
 const tools = [
   {
@@ -206,7 +212,7 @@ export default async function AITools({
               >
                 <div>
                   <span className="badge badge-coral">
-                    <Bot size={13} /> {output.provider === "deterministic-fallback" ? "Offline template" : "Live AI response"}
+                    <Bot size={13} /> {isOfflineAIProvider(output.provider) ? "Offline template" : "Live AI response"}
                   </span>
                   <h2
                     className="display"
@@ -219,10 +225,9 @@ export default async function AITools({
                   {aiProviderLabel(output.provider)}
                 </span>
               </div>
-              {output.provider === "deterministic-fallback" && (
+              {isOfflineAIProvider(output.provider) && (
                 <p className="hint" role="status">
-                  Live AI was unavailable, so EduGrade created an editable safe
-                  fallback.
+                  {aiProviderFallbackMessage(output.provider)}
                 </p>
               )}
               <form action={saveGeneratedContentAction}>

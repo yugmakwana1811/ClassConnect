@@ -70,8 +70,43 @@ export function getAIModelCandidates(input: RoutingInput): AIModelConfig[] {
   );
 }
 
+export function isOfflineAIProvider(provider: string): boolean {
+  return (
+    provider === "deterministic-fallback" ||
+    provider.startsWith("deterministic-fallback:")
+  );
+}
+
+export function aiProviderFallbackMessage(provider: string): string {
+  const reason = provider.split(":")[1] ?? "unknown";
+  switch (reason) {
+    case "missing-api-key":
+      return "Live AI is not configured for this deployment. Add OPENROUTER_API_KEY to the Vercel Production environment and redeploy.";
+    case "provider-not-allowed":
+      return "OpenRouter blocked the selected model because its serving provider is outside the account's Allowed Providers. To keep Nemotron as the primary model, allow NVIDIA in OpenRouter settings. EduGrade also attempted its configured free-model fallback.";
+    case "rate-limited":
+      return "OpenRouter's free-tier request limit was reached. The live model may work again when the limit resets.";
+    case "invalid-api-key":
+      return "OpenRouter rejected the API key. Replace the key in the Vercel Production environment and redeploy.";
+    case "account-or-billing-limit":
+      return "OpenRouter blocked the request because of an account or billing restriction.";
+    case "timeout":
+      return "The live model did not finish within the request time limit. EduGrade tried its configured fallback before using this template.";
+    case "upstream-unavailable":
+      return "OpenRouter's model provider was temporarily unavailable. EduGrade tried its configured free-model fallback.";
+    case "empty-response":
+      return "The live model returned no usable answer. EduGrade tried its configured free-model fallback.";
+    case "network-error":
+      return "EduGrade could not reach OpenRouter. Check the deployment's outbound network access and try again.";
+    case "request-rejected":
+      return "OpenRouter rejected the request. Check the model and provider permissions configured for this account.";
+    default:
+      return "Live AI could not complete this request. EduGrade used an editable offline template instead.";
+  }
+}
+
 export function aiProviderLabel(provider: string): string {
-  if (provider === "deterministic-fallback")
+  if (isOfflineAIProvider(provider))
     return "Offline template · not a live AI reply";
   const modelId = provider.startsWith("openrouter:")
     ? provider.slice("openrouter:".length)

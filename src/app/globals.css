@@ -6077,3 +6077,55 @@ tbody tr:hover {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Accessible show/hide controls for authentication password fields */
+.password-field-control {
+  position: relative;
+  width: 100%;
+}
+
+.password-field-control .password-field-input {
+  padding-right: 3.2rem;
+}
+
+.password-visibility-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.55rem;
+  display: grid;
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0;
+  place-items: center;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 7px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  transition:
+    color 0.16s ease,
+    background 0.16s ease;
+}
+
+.password-visibility-toggle:hover:not(:disabled) {
+  color: var(--indigo);
+  background: var(--indigo-soft);
+}
+
+.password-visibility-toggle:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.password-visibility-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .password-visibility-toggle {
+    transition: none;
+  }
+}

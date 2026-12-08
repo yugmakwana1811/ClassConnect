@@ -86,7 +86,7 @@ async function StudentAnalyticsPanels({
     }),
   ]);
   const submissionCountByStatus = new Map(
-    submissionStatuses.map((item) => [item.status, item._count._all]),
+    submissionStatuses.map((item) => [item.status, item._count._all] as const),
   );
   const completedCount = [...submissionCountByStatus.entries()]
     .filter(([status]) => status !== "DRAFT")
@@ -96,7 +96,7 @@ async function StudentAnalyticsPanels({
     0,
   );
   const quizMarksById = new Map(
-    quizQuestionGroups.map((item) => [item.quizId, item._sum.marks ?? 0]),
+    quizQuestionGroups.map((item) => [item.quizId, item._sum.marks ?? 0] as const),
   );
   const quizMaximum = quizAttemptGroups.reduce(
     (sum, item) =>

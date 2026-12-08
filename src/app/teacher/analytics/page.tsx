@@ -90,13 +90,13 @@ async function TeacherAnalyticsPanels({
     db.aIContentGeneration.count({ where: { userId } }),
   ]);
   const submissionCountByStatus = new Map(
-    submissionStatuses.map((item) => [item.status, item._count._all]),
+    submissionStatuses.map((item) => [item.status, item._count._all] as const),
   );
   const attendanceCountByStatus = new Map(
-    attendanceStatuses.map((item) => [item.status, item._count._all]),
+    attendanceStatuses.map((item) => [item.status, item._count._all] as const),
   );
   const quizMarksById = new Map(
-    quizQuestionGroups.map((item) => [item.quizId, item._sum.marks ?? 0]),
+    quizQuestionGroups.map((item) => [item.quizId, item._sum.marks ?? 0] as const),
   );
   const quizAttemptsCount = quizAttemptGroups.reduce(
     (sum, item) => sum + item._count._all,

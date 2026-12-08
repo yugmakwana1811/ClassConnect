@@ -6166,3 +6166,30 @@ tbody tr:hover {
     border-top-color: var(--indigo);
   }
 }
+
+
+/* Keep lower-page interactive modules lightweight until the visitor approaches. */
+.deferred-home-placeholder {
+  width: 100%;
+  border: 1px solid rgba(203, 211, 225, 0.72);
+  border-radius: 16px;
+  background:
+    linear-gradient(110deg, rgba(238, 241, 247, 0.72) 8%, rgba(255, 255, 255, 0.94) 18%, rgba(238, 241, 247, 0.72) 33%),
+    rgba(255, 255, 255, 0.72);
+  background-size: 220% 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .deferred-home-placeholder {
+    animation: deferred-placeholder-shimmer 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes deferred-placeholder-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}

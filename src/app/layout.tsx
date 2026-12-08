@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { AppWarmup } from "@/components/app-warmup";
 
 export const metadata: Metadata = {
   title: { default: "EduGrade AI", template: "%s · EduGrade AI" },
@@ -11,7 +12,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" data-scroll-behavior="smooth">
-      <body>{children}</body>
+      <body>
+        <AppWarmup routes={["/login", "/register", "/about"]} />
+        {children}
+      </body>
     </html>
   );
 }

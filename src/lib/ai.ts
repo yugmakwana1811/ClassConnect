@@ -179,7 +179,7 @@ export async function generateAI(
           "Create a complete revision pack, not merely a timetable or to-do list.",
           "Include a chapter overview; detailed topic notes with definitions, key concepts, classifications and formulas; at least two worked examples; a three-session 60-minute revision timetable with exact time allocations and outputs; exactly 10 exam-style questions (4 MCQs, 3 short-answer, 2 application/case-based and 1 long-answer); a complete answer key with explanations, working and marking points; common mistakes; and a final self-check.",
           /government budget|budget and its components/i.test(input.topic) && /economics/i.test(input.subject)
-            ? "For Class XII Economics Government Budget, cover meaning and objectives; revenue receipts (tax and non-tax) and capital receipts; revenue and capital expenditure; revenue deficit, fiscal deficit and primary deficit with correct formulas, meanings and examples. Clearly distinguish borrowings from non-debt capital receipts."
+            ? "For Class XII Economics Government Budget, cover meaning and objectives; revenue receipts (tax and non-tax) and capital receipts; revenue and capital expenditure; Revenue Deficit, Fiscal Deficit and Primary Deficit with correct formulas, meanings and examples. Clearly distinguish borrowings from non-debt capital receipts."
             : "Only include concepts and formulas genuinely relevant to the requested subject and class. Do not invent syllabus content."
         ].join("\n")
       : input.type === "DOUBT_HELP"

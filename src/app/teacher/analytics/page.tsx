@@ -218,7 +218,7 @@ submissionCountByStatus.get("SUBMITTED") ?? 0
         />
         <StatCard
           label="Attendance"
-          value={attendance.length ? `${attendanceRate}%` : "—"}
+          value={attendanceTotal ? `${attendanceRate}%` : "—"}
           detail={`${present} present records`}
           icon={Users}
         />

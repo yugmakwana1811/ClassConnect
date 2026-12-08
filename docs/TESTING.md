@@ -1,4 +1,4 @@
-# Testing EduGrade AI
+# Testing Class Connect
 
 Run the complete local gate with:
 

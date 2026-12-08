@@ -6129,3 +6129,40 @@ tbody tr:hover {
     transition: none;
   }
 }
+
+
+/* Lightweight route fallback: keep the shared workspace visible and responsive. */
+.route-loading {
+  min-height: 9rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 1.5rem 0.25rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.route-loading-indicator {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: 0 0 auto;
+  margin-top: 0.12rem;
+  border: 2px solid var(--line-strong);
+  border-top-color: var(--indigo);
+  border-radius: 50%;
+  animation: route-loading-spin 0.65s linear infinite;
+}
+
+@keyframes route-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-loading-indicator {
+    animation: none;
+    border-top-color: var(--indigo);
+  }
+}

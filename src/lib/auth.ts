@@ -4,6 +4,7 @@ import { createHmac, randomBytes } from "crypto";
 import { db } from "./db";
 import type { Role } from "@prisma/client";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 
 const COOKIE_NAME = "edugrade_session";
 const SESSION_DAYS = 14;
@@ -50,7 +51,7 @@ export async function destroySession() {
   }
 }
 
-export async function getCurrentUser() {
+export const getCurrentUser = cache(async function getCurrentUser() {
   const token = (await cookies()).get(COOKIE_NAME)?.value;
   if (!token) return null;
   const session = await db.session.findUnique({
@@ -61,11 +62,12 @@ export async function getCurrentUser() {
   });
   if (!session || session.expiresAt < new Date()) return null;
   return session.user;
-}
-export async function requireUser(role?: Role) {
+});
+
+export const requireUser = cache(async function requireUser(role?: Role) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (role && user.role !== role)
     redirect(user.role === "TEACHER" ? "/teacher" : "/student");
   return user;
-}
+});

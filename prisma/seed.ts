@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 const db = new PrismaClient();
 
 async function main() {
-  const demoPasswordHash = "$2b$12$bEmSX9vUnimfXukM0wX6s.SOcmoA4b7qpb.d8nrAw9EW7XR3QxUcC";
+  const demoPasswordHash = await bcrypt.hash("ClassConnect@123", 12);
 
   // Update existing demo accounts in place to preserve their linked records.
   const currentTeacher = await db.user.findUnique({

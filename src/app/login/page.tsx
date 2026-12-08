@@ -105,7 +105,7 @@ export default async function Login({
             </div>
           </details>
           <p className="hint auth-footnote">
-            New to EduGrade?{" "}
+            New to Class Connect?{" "}
             <Link
               href="/register"
               style={{ color: "var(--teal)", fontWeight: 800 }}

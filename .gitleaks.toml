@@ -1,0 +1,7 @@
+[allowlist]
+description = "Known public demo credential and synthetic CI-only auth secret. Neither is a production credential."
+regexTarget = "match"
+regexes = [
+  '''ClassConnect@123''',
+  '''ci-only-not-used-for-runtime-000000000000'''
+]

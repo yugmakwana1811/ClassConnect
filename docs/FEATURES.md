@@ -21,4 +21,4 @@
 - Quiz duration is a suggested pacing target, not a server-enforced countdown. This avoids claiming timed-exam enforcement that is not implemented.
 - Signed-in users can change their sign-in email after current-password verification; the address is entered twice, must be unique, is audit-logged, and other sessions are revoked. Mailbox ownership verification and automated email-based password recovery remain unavailable because no transactional email provider is configured; locked-out users still require verified support assistance.
 - Notifications are currently in-app announcements and dashboard states; email, SMS, and push delivery are not configured.
-- The product is optimized for CBSE classrooms in the `Asia/Kolkata` timezone and provides teacher-support analytics, not a school-wide SIS, fee, or parent portal.
+- The product is optimized for CBSE classrooms in the `Asia/Kolkata` timezone and provides teacher-support analytics, not a school-wide SIS or fee-management platform.

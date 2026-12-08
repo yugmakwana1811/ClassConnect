@@ -1,9 +1,9 @@
-import { loadEnvConfig } from "@next/env";
-import { defineConfig } from "prisma/config";
+import "dotenv/config";
 
-loadEnvConfig(process.cwd());
-
-export default defineConfig({
+const prismaConfig = {
   schema: "prisma/schema.prisma",
   migrations: { path: "prisma/migrations", seed: "tsx prisma/seed.ts" },
-});
+  datasource: { url: process.env.DATABASE_URL },
+};
+
+export default prismaConfig;

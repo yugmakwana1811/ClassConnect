@@ -8,6 +8,7 @@ import {
 import { Logo } from "@/components/logo";
 import { Alert } from "@/components/ui";
 import { loginAction } from "./actions";
+import { LoginSubmitButton } from "@/components/login-submit-button";
 
 export default async function Login({
   searchParams,
@@ -53,9 +54,7 @@ export default async function Login({
                 required
               />
             </label>
-            <button type="submit" className="btn btn-primary">
-              Sign in securely
-            </button>
+            <LoginSubmitButton />
           </form>
           <details className="auth-preview">
             <summary>

@@ -1,5 +1,7 @@
 import "server-only";
 import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { Pool } from "pg";
 import { withDatabaseTimeouts } from "./database-url";
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
@@ -9,11 +11,18 @@ const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 const connectionString =
   process.env.POSTGRES_PRISMA_URL || process.env.DATABASE_URL;
 const runtimeDatabaseUrl = withDatabaseTimeouts(connectionString);
+const pool = new Pool({
+  connectionString: runtimeDatabaseUrl,
+  connectionTimeoutMillis: 5_000,
+  idleTimeoutMillis: 30_000,
+  max: 5,
+});
+const adapter = new PrismaPg(pool);
 
 export const db =
   globalForPrisma.prisma ??
   new PrismaClient({
-    ...(runtimeDatabaseUrl ? { datasourceUrl: runtimeDatabaseUrl } : {}),
+    adapter,
     log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
   });
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = db;

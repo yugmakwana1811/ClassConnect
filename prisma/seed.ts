@@ -1,7 +1,11 @@
 import { PrismaClient, Role, AssignmentStatus, SubmissionStatus, AIContentType, AttendanceStatus } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { Pool } from "pg";
 import bcrypt from "bcryptjs";
 
-const db = new PrismaClient();
+const db = new PrismaClient({
+  adapter: new PrismaPg(new Pool({ connectionString: process.env.DATABASE_URL })),
+});
 
 async function main() {
   const demoPasswordHash = await bcrypt.hash("ClassConnect@123", 12);

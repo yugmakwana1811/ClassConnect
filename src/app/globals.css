@@ -44,7 +44,29 @@
   --chart-teal-soft: #c4dcde;
   --chart-periwinkle: #7d8fbd;
   --chart-slate: #7890a6;
+  --violet: #7357d8;
+  --violet-soft: #f0edff;
+  --pink: #df5f9a;
+  --pink-soft: #fff0f7;
+  --lime: #a9c93a;
 }
+
+.ai-reader {
+  overflow: hidden;
+  margin: 0 0 1rem;
+  border: 1px solid #d9d0ff;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #fff 0%, var(--violet-soft) 52%, var(--pink-soft) 100%);
+  box-shadow: 0 16px 42px rgba(115, 87, 216, 0.12);
+}
+.ai-reader-bar { display: flex; align-items: center; gap: .65rem; padding: .7rem .85rem; border-bottom: 1px solid rgba(115,87,216,.14); }
+.ai-reader-bar > span:nth-child(2) { display: grid; gap: .05rem; flex: 1; }
+.ai-reader-bar small { color: var(--muted); font-size: .72rem; }
+.ai-reader-orb { display: grid; place-items: center; width: 30px; height: 30px; color: white; border-radius: 10px; background: linear-gradient(135deg, var(--violet), var(--pink)); }
+.ai-reader-copy { max-height: 330px; overflow: auto; margin: 0; padding: 1rem; color: var(--ink); white-space: pre-wrap; font: inherit; font-size: .9rem; line-height: 1.65; }
+.ai-reader-cursor { color: var(--pink); animation: ai-reader-blink .8s steps(2, start) infinite; }
+@keyframes ai-reader-blink { to { visibility: hidden; } }
+.auth-submit { justify-content: center; }
 
 * {
   box-sizing: border-box;

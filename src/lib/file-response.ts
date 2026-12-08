@@ -63,7 +63,7 @@ export async function storedFileResponse(
     return new Response(blob.stream, { headers });
   } catch (error) {
     console.error(
-      "[EduGrade] Private file delivery failed",
+      "[Class Connect] Private file delivery failed",
       error instanceof Error ? error.message : "Unknown storage error",
     );
     return NextResponse.json(

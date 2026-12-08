@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Logo } from "./logo";
 import { AppNavLink } from "./app-nav-link";
+import { RoutePreloader } from "./route-preloader";
 import { FloatingTooltip } from "./floating-tooltip";
 import { logoutAction } from "@/app/actions";
 import { initials } from "@/lib/utils";
@@ -102,6 +103,7 @@ export function AppShell({
   ];
   return (
     <div className="shell">
+      <RoutePreloader routes={links.map((link) => link.href)} />
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>

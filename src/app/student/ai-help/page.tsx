@@ -9,6 +9,7 @@ import { Alert, PageHeader, SafetyNote } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { GradeSubjectFields } from "@/components/education-selects";
 import { normalizeCbseGrade } from "@/lib/education";
+import { AIResponseReader } from "@/components/ai-response-reader";
 import {
   aiProviderFallbackMessage,
   aiProviderLabel,
@@ -145,6 +146,7 @@ export default async function AIHelp({
               >
                 Your learning guide
               </h2>
+              <AIResponseReader key={output.id} content={output.output} />
               <form action={saveGeneratedContentAction}>
                 <input type="hidden" name="id" value={output.id} />
                 <textarea

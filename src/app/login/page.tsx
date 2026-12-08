@@ -9,6 +9,7 @@ import { Logo } from "@/components/logo";
 import { Alert } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { loginAction } from "@/app/actions";
+import { PasswordField } from "@/components/password-field";
 
 export default async function Login({
   searchParams,
@@ -45,10 +46,8 @@ export default async function Login({
             </label>
             <label>
               <span className="label">Password</span>
-              <input
-                className="field"
+              <PasswordField
                 name="password"
-                type="password"
                 autoComplete="current-password"
                 minLength={8}
                 required

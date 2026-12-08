@@ -69,7 +69,7 @@ export default async function ClassDetail({
       announcements: {
         select: { id: true, title: true, content: true, publishedAt: true },
         orderBy: { publishedAt: "desc" },
-        take: 1,
+        take: 3,
       },
       resources: {
         select: { id: true },

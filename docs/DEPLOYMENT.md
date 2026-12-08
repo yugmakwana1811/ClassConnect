@@ -19,12 +19,12 @@ Generate application secrets locally with `openssl rand -base64 32`. Add values 
 1. Create a PostgreSQL database and a private Blob store.
 2. Configure the environment variables above.
 3. Install dependencies with `npm ci`.
-4. Apply versioned migrations with `npm run db:deploy`.
+4. Apply versioned migrations with `npm run db:deploy`. This also updates the existing demo teacher login on databases that still have the legacy `teacher@edugrade.ai` account.
 5. Optionally load the expo scenario once with `npm run db:seed`.
 6. Validate with `npm run check`.
 7. Deploy with `vercel --prod` or connect the GitHub repository to Vercel.
 
-The seed is idempotent and is not required for normal user registration. Do not run it automatically on every deployment.
+The seed is idempotent and is not required for normal user registration. Re-running it updates the demo teacher account in place to `teacher@classconnect.ai` with password `ClassConnect@123`; the student preview credentials remain unchanged. Do not run it automatically on every deployment.
 
 ## Existing database baseline
 

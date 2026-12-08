@@ -102,7 +102,7 @@ export default async function AIHelp({
               <Sparkles size={16} /> Generate complete support
             </SubmitButton>
             <p className="hint" style={{ margin: 0 }}>
-              EduGrade selects a subject-matched model and shows which model
+              Class Connect selects a subject-matched model and shows which model
               created the suggestion.
             </p>
           </form>

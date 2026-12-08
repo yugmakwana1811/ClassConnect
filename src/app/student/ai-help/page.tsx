@@ -33,8 +33,8 @@ export default async function AIHelp({
     <div className="page">
       <PageHeader
         eyebrow="AI learning support"
-        title="Get a hint, not a shortcut"
-        description="Ask for an explanation or revision plan. EduGrade guides your thinking without completing assessed work for you."
+        title="Get complete learning support"
+        description="Get full chapter notes, detailed revision plans, worked examples, practice questions and answer keys. The assistant creates the material itself, not just a list of tasks."
       />
       <Alert error={error} success={success} />
       <SafetyNote student />
@@ -62,8 +62,8 @@ export default async function AIHelp({
             <label>
               <span className="label">Support type</span>
               <select className="field" name="type">
+                <option value="REVISION_HELP">Complete revision pack</option>
                 <option value="DOUBT_HELP">Help with a doubt</option>
-                <option value="REVISION_HELP">Build a revision plan</option>
                 <option value="EXPLANATION">Explain a concept</option>
               </select>
             </label>
@@ -78,22 +78,22 @@ export default async function AIHelp({
                 required
                 minLength={3}
                 defaultValue={topic ?? ""}
-                placeholder="Why does the sacrificing ratio matter?"
+                placeholder="e.g. Government Budget and Its Components"
               />
             </label>
             <label>
               <span className="label">
-                What have you tried? <span className="hint">(optional)</span>
+                What should the reply include? <span className="hint">(optional)</span>
               </span>
               <textarea
                 className="field"
                 name="details"
                 maxLength={1000}
-                placeholder="Share your current thinking without names or personal details."
+                placeholder="e.g. Full chapter notes, a 3-session timetable, 10 CBSE-style questions with answers, and worked examples."
               />
             </label>
-            <SubmitButton pendingText="Thinking with you…">
-              <Sparkles size={16} /> Get learning support
+            <SubmitButton pendingText="Generating your study material…">
+              <Sparkles size={16} /> Generate complete support
             </SubmitButton>
             <p className="hint" style={{ margin: 0 }}>
               EduGrade selects a subject-matched model and shows which model
@@ -123,7 +123,7 @@ export default async function AIHelp({
           {output ? (
             <>
               <span className="badge badge-coral">
-                <Bot size={13} /> AI-assisted suggestion
+                <Bot size={13} /> {output.provider === "deterministic-fallback" ? "Offline template" : "Live AI response"}
               </span>
               <span className="hint" style={{ marginLeft: ".55rem" }}>
                 {aiProviderLabel(output.provider)}
@@ -146,7 +146,7 @@ export default async function AIHelp({
                   className="field"
                   name="output"
                   defaultValue={output.output}
-                  style={{ minHeight: 360, lineHeight: 1.65 }}
+                  style={{ minHeight: 480, lineHeight: 1.65 }}
                 />
                 <input type="hidden" name="approved" value="off" />
                 <SubmitButton
@@ -176,7 +176,7 @@ export default async function AIHelp({
                   className="display"
                   style={{ fontSize: "2rem", margin: "1rem 0 .5rem" }}
                 >
-                  Thinking starts with your attempt
+                  Your complete revision pack appears here
                 </h2>
                 <p className="hint" style={{ lineHeight: 1.6 }}>
                   Tell the assistant where you are stuck. It will offer a

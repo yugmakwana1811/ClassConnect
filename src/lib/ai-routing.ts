@@ -1,37 +1,45 @@
 import { isCbseLanguageSubject } from "./education";
 
+export type AIModelConfig = {
+  id: string;
+  label: string;
+  maxTokens: number;
+  reasoning: { max_tokens: number; exclude: boolean } | null;
+  temperature: number;
+};
+
 export const AI_MODELS = {
   reasoning: {
     id: "nvidia/nemotron-3-ultra-550b-a55b:free",
     label: "Nemotron 3 Ultra",
-    maxTokens: 4_096,
+    maxTokens: 7_000,
     reasoning: { max_tokens: 1_024, exclude: true },
     temperature: 0.25,
   },
   balanced: {
-    id: "nvidia/nemotron-3-super-120b-a12b:free",
-    label: "Nemotron 3 Super",
-    maxTokens: 3_200,
-    reasoning: { max_tokens: 768, exclude: true },
-    temperature: 0.3,
+    id: "google/gemma-4-31b-it:free",
+    label: "Gemma 4 31B",
+    maxTokens: 7_000,
+    reasoning: null,
+    temperature: 0.35,
   },
   language: {
     id: "google/gemma-4-31b-it:free",
     label: "Gemma 4 31B",
-    maxTokens: 3_200,
+    maxTokens: 7_000,
     reasoning: null,
-    temperature: 0.45,
+    temperature: 0.4,
   },
-} as const;
+  freeRouter: {
+    id: "openrouter/free",
+    label: "OpenRouter Free Models Router",
+    maxTokens: 7_000,
+    reasoning: null,
+    temperature: 0.35,
+  },
+} satisfies Record<string, AIModelConfig>;
 
-export type AIModelConfig = (typeof AI_MODELS)[keyof typeof AI_MODELS];
-
-type RoutingInput = {
-  subject: string;
-  topic: string;
-  type: string;
-};
-
+type RoutingInput = { subject: string; topic: string; type: string };
 const stemPattern =
   /\b(math(?:ematic)?s?|algebra|geometry|trigonometry|calculus|statistics|physics|chemistry|biology|biotechnology|science|computer|coding|programming|informatics|data science|artificial intelligence|engineering|electronics?|electrical|automotive|agriculture|horticulture|medical diagnostics|health care|web applications?|geospatial|pharmaceutical)\b/i;
 const commercePattern =
@@ -40,31 +48,34 @@ const languageHumanitiesPattern =
   /\b(language|literature|grammar|writing|history|geography|political|civics|social science|humanities|psychology|sociology|legal studies|fine arts?|painting|music|dance|mass media|library|knowledge tradition|physical education|home science|tourism|photography|design)\b/i;
 
 export function selectAIModel(input: RoutingInput): AIModelConfig {
-  const routingText = `${input.subject} ${input.topic}`;
+  const value = input.subject + " " + input.topic;
   if (input.type === "ANNOUNCEMENT") return AI_MODELS.language;
   if (isCbseLanguageSubject(input.subject)) return AI_MODELS.language;
-  if (commercePattern.test(routingText)) return AI_MODELS.balanced;
-  if (languageHumanitiesPattern.test(routingText)) return AI_MODELS.language;
-  if (stemPattern.test(routingText)) return AI_MODELS.reasoning;
+  if (commercePattern.test(value)) return AI_MODELS.balanced;
+  if (languageHumanitiesPattern.test(value)) return AI_MODELS.language;
+  if (stemPattern.test(value)) return AI_MODELS.reasoning;
   return AI_MODELS.balanced;
 }
 
 export function getAIModelCandidates(input: RoutingInput): AIModelConfig[] {
   const primary = selectAIModel(input);
   const secondary =
-    primary.id === AI_MODELS.balanced.id
-      ? AI_MODELS.reasoning
-      : AI_MODELS.balanced;
-  return [primary, secondary];
+    primary.id === AI_MODELS.reasoning.id
+      ? AI_MODELS.balanced
+      : AI_MODELS.reasoning;
+  const all = [primary, secondary, AI_MODELS.freeRouter];
+  return all.filter(
+    (model, index) =>
+      all.findIndex((candidate) => candidate.id === model.id) === index,
+  );
 }
 
 export function aiProviderLabel(provider: string): string {
-  if (provider === "deterministic-fallback") return "Safe fallback mode";
+  if (provider === "deterministic-fallback")
+    return "Offline template · not a live AI reply";
   const modelId = provider.startsWith("openrouter:")
     ? provider.slice("openrouter:".length)
     : provider;
-  const match = Object.values(AI_MODELS).find((model) => model.id === modelId);
-  return match
-    ? `OpenRouter · ${match.label}`
-    : "OpenRouter · Subject-matched model";
+  const model = Object.values(AI_MODELS).find((item) => item.id === modelId);
+  return "OpenRouter · " + (model?.label ?? modelId);
 }

@@ -16,7 +16,7 @@
 ## Deliberate limitations
 
 - AI output is assistive only. It does not autonomously grade handwriting or make final academic decisions; teachers review, edit, set marks, and publish.
-- Live generation uses OpenRouter through a server-only integration locked to `nvidia/nemotron-3-ultra-550b-a55b:free`. Users and environment variables cannot select another model. Without `OPENROUTER_API_KEY`, or when the provider is unavailable, the server visibly uses deterministic curriculum-safe templates.
+- Live generation uses OpenRouter through server-only subject-matched free-model routes, with the dynamic free-model router as a final availability option. Revision requests create full topic notes, worked examples, a timed revision timetable, practice questions and a complete answer key. Government Budget revision covers receipts, expenditure and revenue, fiscal and primary deficits with formulas. When live AI is unavailable, deterministic content is clearly labelled as an offline template rather than a model reply.
 - The configured free model endpoint must not receive personal or confidential information. AI prompts warn users accordingly, and automated feedback prompts exclude student names and answer content.
 - Quiz duration is a suggested pacing target, not a server-enforced countdown. This avoids claiming timed-exam enforcement that is not implemented.
 - Signed-in users can change their sign-in email after current-password verification; the address is entered twice, must be unique, is audit-logged, and other sessions are revoked. Mailbox ownership verification and automated email-based password recovery remain unavailable because no transactional email provider is configured; locked-out users still require verified support assistance.

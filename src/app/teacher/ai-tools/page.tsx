@@ -26,25 +26,25 @@ const tools = [
     type: "LESSON_PLAN",
     label: "Lesson plan",
     icon: Presentation,
-    copy: "Outcomes, flow, checks and differentiation",
+    copy: "Outcomes, timed teaching sequence, examples and checks",
   },
   {
     type: "EXPLANATION",
     label: "Explanation",
     icon: Lightbulb,
-    copy: "Clear, age-appropriate concept teaching",
+    copy: "Complete, age-appropriate concept teaching",
   },
   {
     type: "NOTES",
     label: "Notes",
     icon: NotebookPen,
-    copy: "Structured summaries and recall cues",
+    copy: "Detailed notes, examples and recall questions",
   },
   {
     type: "QUESTIONS",
     label: "Questions",
     icon: FileQuestion,
-    copy: "CBSE-style, varied cognitive demand",
+    copy: "CBSE-style questions with complete answer keys",
   },
   {
     type: "QUIZ",
@@ -56,7 +56,7 @@ const tools = [
     type: "REVISION_SHEET",
     label: "Revision sheet",
     icon: ScrollText,
-    copy: "Focused retrieval and practice",
+    copy: "Key concepts, worked examples and practice",
   },
   {
     type: "ANNOUNCEMENT",
@@ -92,8 +92,8 @@ export default async function AITools({
     <div className="page">
       <PageHeader
         eyebrow="AI teaching studio"
-        title="Start with a thoughtful draft"
-        description="Generate a teaching suggestion, shape it with your expertise, and approve only when it is right for your class."
+        title="Generate complete classroom resources"
+        description="Create a fully developed teaching resource with explanations, examples, practice questions and answer keys. Refine it before approving for your class."
       />
       <Alert error={error} success={success} />
       <SafetyNote />
@@ -144,17 +144,17 @@ export default async function AITools({
             />
             <label>
               <span className="label">
-                Context <span className="hint">(optional)</span>
+                Additional instructions <span className="hint">(optional)</span>
               </span>
               <textarea
                 className="field"
                 name="details"
                 maxLength={1000}
-                placeholder="Learning needs, duration, or chapter focus—without names or personal data"
+                placeholder="e.g. Full explanations, worked examples, 10 practice questions and a complete answer key."
               />
             </label>
-            <SubmitButton pendingText="Creating suggestion…">
-              <Sparkles size={16} /> Generate editable draft
+            <SubmitButton pendingText="Creating your resource…">
+              <Sparkles size={16} /> Generate complete draft
             </SubmitButton>
             <p className="hint" style={{ margin: 0 }}>
               EduGrade securely selects a subject-matched model. The model used
@@ -206,7 +206,7 @@ export default async function AITools({
               >
                 <div>
                   <span className="badge badge-coral">
-                    <Bot size={13} /> AI suggestion
+                    <Bot size={13} /> {output.provider === "deterministic-fallback" ? "Offline template" : "Live AI response"}
                   </span>
                   <h2
                     className="display"
@@ -234,7 +234,7 @@ export default async function AITools({
                     name="output"
                     defaultValue={output.output}
                     required
-                    style={{ minHeight: 470, lineHeight: 1.6 }}
+                    style={{ minHeight: 520, lineHeight: 1.6 }}
                   />
                 </label>
                 <label
@@ -294,7 +294,7 @@ export default async function AITools({
                   className="display"
                   style={{ fontSize: "2rem", margin: "1rem 0 .5rem" }}
                 >
-                  Your draft will appear here
+                  Your complete draft will appear here
                 </h2>
                 <p style={{ color: "var(--muted)", lineHeight: 1.6 }}>
                   Choose a tool and add enough classroom context for a useful

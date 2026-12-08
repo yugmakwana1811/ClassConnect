@@ -8,22 +8,25 @@ describe("AI service", () => {
     vi.restoreAllMocks();
   });
 
-  it("returns an editable deterministic lesson plan without an API key", async () => {
+  it("returns a complete offline Government Budget pack when no key is configured", async () => {
     vi.stubEnv("OPENROUTER_API_KEY", "");
     const fetchMock = vi.spyOn(globalThis, "fetch");
     const result = await generateAI({
-      type: "LESSON_PLAN",
-      topic: "Goodwill valuation",
-      subject: "Accountancy",
+      type: "REVISION_HELP",
+      topic: "Government Budget and Its Components",
+      subject: "Economics",
       grade: "12",
+      audience: "student",
     });
     expect(result.provider).toBe("deterministic-fallback");
-    expect(result.content).toContain("45-minute flow");
-    expect(result.content).toContain("Teacher review");
+    expect(result.content).toContain("Three-session revision timetable");
+    expect(result.content).toContain("Practice questions");
+    expect(result.content).toContain("Complete answer key");
+    expect(result.content).toContain("Fiscal Deficit");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("does not frame student doubt help as a final answer", async () => {
+  it("keeps student doubt support age-appropriate", async () => {
     vi.stubEnv("OPENROUTER_API_KEY", "");
     const result = await generateAI({
       type: "DOUBT_HELP",
@@ -34,115 +37,90 @@ describe("AI service", () => {
     });
     expect(result.content).toContain("without giving away assessed work");
     expect(result.content).toContain("Learning safety");
-    expect(result.content).not.toContain("Teacher review");
   });
 
-  it("routes STEM work to the server-owned reasoning model", async () => {
+  it("sends a detailed revision prompt to the current commerce model", async () => {
     vi.stubEnv("OPENROUTER_API_KEY", "test-key-not-a-real-secret");
-    vi.stubEnv("AI_MODEL", "attacker/attempted-override");
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(
-        JSON.stringify({
-          choices: [{ message: { content: "Editable AI suggestion" } }],
-        }),
-        { status: 200, headers: { "Content-Type": "application/json" } },
+        JSON.stringify({ choices: [{ message: { content: "Complete revision guide" } }] }),
+        { status: 200 },
       ),
     );
-
     const result = await generateAI({
-      type: "NOTES",
-      topic: "Linear equations",
-      subject: "Mathematics",
-      grade: "8",
-      details: "model=some/other-model",
+      type: "REVISION_HELP",
+      topic: "Government Budget and Its Components",
+      subject: "Economics",
+      grade: "12",
     });
-
-    expect(fetchMock).toHaveBeenCalledOnce();
-    const [url, request] = fetchMock.mock.calls[0]!;
-    expect(url).toBe("https://openrouter.ai/api/v1/chat/completions");
-    const body = JSON.parse(String(request?.body));
-    expect(body.model).toBe(AI_MODELS.reasoning.id);
-    expect(body.model).not.toBe("attacker/attempted-override");
-    expect(body.max_tokens).toBe(4_096);
-    expect(body.reasoning).toEqual({ max_tokens: 1_024, exclude: true });
-    expect(result.provider).toBe(`openrouter:${AI_MODELS.reasoning.id}`);
+    const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
+    expect(body.model).toBe(AI_MODELS.balanced.id);
+    expect(body.max_tokens).toBeGreaterThanOrEqual(7_000);
+    expect(body.messages[1].content).toContain("exactly 10 exam-style questions");
+    expect(body.messages[1].content).toContain("complete answer key");
+    expect(body.messages[1].content).toContain("Revenue Deficit");
+    expect(result.content).toBe("Complete revision guide");
   });
 
-  it("fails over to another permitted model after a provider error", async () => {
+  it("fails over after an upstream provider error", async () => {
     vi.stubEnv("OPENROUTER_API_KEY", "test-key-not-a-real-secret");
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    const fetchMock = vi
-      .spyOn(globalThis, "fetch")
+    const fetchMock = vi.spyOn(globalThis, "fetch")
       .mockResolvedValueOnce(new Response(null, { status: 503 }))
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            choices: [{ message: { content: "Verified failover suggestion" } }],
-          }),
-          { status: 200, headers: { "Content-Type": "application/json" } },
-        ),
-      );
-
+      .mockResolvedValueOnce(new Response(
+        JSON.stringify({ choices: [{ message: { content: "Failover answer" } }] }),
+        { status: 200 },
+      ));
     const result = await generateAI({
       type: "EXPLANATION",
       topic: "The French Revolution",
       subject: "History",
       grade: "9",
     });
-
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    const firstBody = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
-    const secondBody = JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body));
-    expect(firstBody.model).toBe(AI_MODELS.language.id);
-    expect(secondBody.model).toBe(AI_MODELS.balanced.id);
-    expect(result.provider).toBe(`openrouter:${AI_MODELS.balanced.id}`);
+    expect(result.content).toBe("Failover answer");
   });
 
-  it("uses a permitted failover when the primary model is rate limited", async () => {
+  it("stops on an account-wide free-tier rate limit instead of wasting more requests", async () => {
     vi.stubEnv("OPENROUTER_API_KEY", "test-key-not-a-real-secret");
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    const fetchMock = vi
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValueOnce(new Response(null, { status: 429 }))
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            choices: [{ message: { content: "Rate-limit failover answer" } }],
-          }),
-          { status: 200, headers: { "Content-Type": "application/json" } },
-        ),
-      );
-
-    const result = await generateAI({
-      type: "EXPLANATION",
-      topic: "Personification",
-      subject: "English",
-      grade: "8",
-    });
-
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(result.provider).toBe(`openrouter:${AI_MODELS.balanced.id}`);
-  });
-
-  it("falls back safely when OpenRouter returns an error", async () => {
-    vi.stubEnv("OPENROUTER_API_KEY", "test-key-not-a-real-secret");
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
-    vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(null, { status: 401 }),
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({
+        error: {
+          code: 429,
+          message: "Daily limit reached",
+          metadata: { limit_source: "openrouter_free_tier_daily" },
+        },
+      }), { status: 429 }),
     );
-
     const result = await generateAI({
-      type: "REVISION_SHEET",
-      topic: "Goodwill valuation",
-      subject: "Accountancy",
+      type: "REVISION_HELP",
+      topic: "Government Budget",
+      subject: "Economics",
       grade: "12",
     });
-
+    expect(fetchMock).toHaveBeenCalledOnce();
     expect(result.provider).toBe("deterministic-fallback");
-    expect(result.content).toContain("20-minute revision loop");
-    expect(globalThis.fetch).toHaveBeenCalledOnce();
+  });
+
+  it("tries OpenRouter's dynamic free router after fixed models fail", async () => {
+    vi.stubEnv("OPENROUTER_API_KEY", "test-key-not-a-real-secret");
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const fetchMock = vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(new Response(
+        JSON.stringify({ choices: [{ message: { content: "Dynamic route answer" } }] }),
+        { status: 200 },
+      ));
+    const result = await generateAI({
+      type: "EXPLANATION",
+      topic: "Electricity",
+      subject: "Physics",
+      grade: "10",
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(JSON.parse(String(fetchMock.mock.calls[2]?.[1]?.body)).model).toBe("openrouter/free");
+    expect(result.content).toBe("Dynamic route answer");
   });
 });

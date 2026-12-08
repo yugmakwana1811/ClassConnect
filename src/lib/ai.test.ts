@@ -54,7 +54,7 @@ describe("AI service", () => {
       grade: "12",
     });
     const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
-    expect(body.model).toBe(AI_MODELS.balanced.id);
+    expect(body.model).toBe(AI_MODELS.reasoning.id);
     expect(body.max_tokens).toBeGreaterThanOrEqual(7_000);
     expect(body.messages[1].content).toContain("exactly 10 exam-style questions");
     expect(body.messages[1].content).toContain("complete answer key");
@@ -108,7 +108,6 @@ describe("AI service", () => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const fetchMock = vi.spyOn(globalThis, "fetch")
       .mockResolvedValueOnce(new Response(null, { status: 503 }))
-      .mockResolvedValueOnce(new Response(null, { status: 503 }))
       .mockResolvedValueOnce(new Response(
         JSON.stringify({ choices: [{ message: { content: "Dynamic route answer" } }] }),
         { status: 200 },
@@ -119,8 +118,8 @@ describe("AI service", () => {
       subject: "Physics",
       grade: "10",
     });
-    expect(fetchMock).toHaveBeenCalledTimes(3);
-    expect(JSON.parse(String(fetchMock.mock.calls[2]?.[1]?.body)).model).toBe("openrouter/free");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body)).model).toBe("openrouter/free");
     expect(result.content).toBe("Dynamic route answer");
   });
 });

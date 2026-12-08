@@ -6,13 +6,23 @@ import type { Role } from "@prisma/client";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
-const COOKIE_NAME = "edugrade_session";
+const COOKIE_NAME = "classconnect_session";
+// Accept the prior cookie during the transition so active users are not
+// unexpectedly signed out. New sessions are always issued with the new name.
+const LEGACY_COOKIE_NAME = "edugrade_session";
 const SESSION_DAYS = 14;
 
 function sessionSecret() {
-  if (process.env.NODE_ENV === "production" && !process.env.AUTH_SECRET)
-    throw new Error("AUTH_SECRET is required in production.");
-  return process.env.AUTH_SECRET ?? "development-only-change-me";
+  const value = process.env.AUTH_SECRET?.trim();
+  if (!value) {
+    throw new Error(
+      "AUTH_SECRET must be configured in the server environment.",
+    );
+  }
+  if (Buffer.byteLength(value, "utf8") < 32) {
+    throw new Error("AUTH_SECRET must contain at least 32 bytes.");
+  }
+  return value;
 }
 
 const hash = (token: string) =>
@@ -27,19 +37,24 @@ export async function createSession(userId: string) {
       data: { userId, tokenHash: hash(token), expiresAt },
     }),
   ]);
-  (await cookies()).set(COOKIE_NAME, token, {
+  const store = await cookies();
+  store.set(COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
     expires: expiresAt,
   });
+  store.delete(LEGACY_COOKIE_NAME);
 }
 
 export async function destroySession() {
   const store = await cookies();
-  const token = store.get(COOKIE_NAME)?.value;
+  const token =
+    store.get(COOKIE_NAME)?.value ??
+    store.get(LEGACY_COOKIE_NAME)?.value;
   store.delete(COOKIE_NAME);
+  store.delete(LEGACY_COOKIE_NAME);
   if (!token) return;
   try {
     await db.session.deleteMany({ where: { tokenHash: hash(token) } });
@@ -52,7 +67,10 @@ export async function destroySession() {
 }
 
 export const getCurrentUser = cache(async function getCurrentUser() {
-  const token = (await cookies()).get(COOKIE_NAME)?.value;
+  const store = await cookies();
+  const token =
+    store.get(COOKIE_NAME)?.value ??
+    store.get(LEGACY_COOKIE_NAME)?.value;
   if (!token) return null;
   const session = await db.session.findUnique({
     where: { tokenHash: hash(token) },

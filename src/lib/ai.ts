@@ -168,7 +168,7 @@ export async function generateAI(
   const apiKey = process.env.OPENROUTER_API_KEY?.trim();
   if (!apiKey) {
     console.error(
-      "[EduGrade AI] OPENROUTER_API_KEY is missing or empty in this deployment.",
+      "[Class Connect AI] OPENROUTER_API_KEY is missing or empty in this deployment.",
     );
     return {
       content: fallback(input),
@@ -245,7 +245,7 @@ export async function generateAI(
       };
     } catch (error) {
       failureCode = failureCodeFor(error);
-      console.error("[EduGrade AI] OpenRouter model request failed.", {
+      console.error("[Class Connect AI] OpenRouter model request failed.", {
         modelId: model.id,
         failureCode,
         error: error instanceof Error ? error.message : "Unknown provider error",
@@ -255,7 +255,7 @@ export async function generateAI(
   }
 
   console.error(
-    "[EduGrade AI] Live generation failed; returning the editable offline fallback.",
+    "[Class Connect AI] Live generation failed; returning the editable offline fallback.",
     { failureCode },
   );
   return {
@@ -300,7 +300,7 @@ async function requestOpenRouter(
     headers: {
       Authorization: "Bearer " + apiKey,
       "Content-Type": "application/json",
-      "X-Title": "EduGrade AI",
+      "X-Title": "Class Connect AI",
     },
     body: JSON.stringify({
       model: model.id,

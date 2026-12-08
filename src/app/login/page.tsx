@@ -79,7 +79,7 @@ export default async function Login({
                 >
                   Teacher preview
                 </strong>
-                <small className="hint">teacher@classconnect.ai</small>
+                <small className="hint">teacher@classconnect</small>
                 <small className="hint">Password: ClassConnect@123</small>
               </div>
               <div
@@ -96,7 +96,7 @@ export default async function Login({
                 >
                   Student preview
                 </strong>
-                <small className="hint">student@classconnect.ai</small>
+                <small className="hint">student@classconnect</small>
                 <small className="hint">Password: ClassConnect@123</small>
               </div>
               <small className="hint" style={{ gridColumn: "1 / -1" }}>

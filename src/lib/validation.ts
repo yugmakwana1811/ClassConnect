@@ -20,8 +20,18 @@ const normalizedEmail = z
   .toLowerCase()
   .pipe(z.email("Enter a valid email address"));
 
+const normalizedLoginEmail = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(
+    z.email("Enter a valid email address").or(
+      z.enum(["teacher@classconnect", "student@classconnect"]),
+    ),
+  );
+
 export const loginSchema = z.object({
-  email: normalizedEmail,
+  email: normalizedLoginEmail,
   password: z.string().min(8, "Password must contain at least 8 characters"),
 });
 const strongPassword = z

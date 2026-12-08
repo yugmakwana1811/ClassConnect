@@ -18,12 +18,12 @@ const DUMMY_PASSWORD_HASH =
 
 const DEMO_PASSWORD = "ClassConnect@123";
 const DEMO_ACCOUNT_MIGRATIONS = {
-  "teacher@classconnect.ai": {
-    legacyEmail: "teacher@edugrade.ai",
+  "teacher@classconnect": {
+    legacyEmails: ["teacher@classconnect.ai", "teacher@edugrade.ai"],
     role: "TEACHER",
   },
-  "student@classconnect.ai": {
-    legacyEmail: "student@edugrade.ai",
+  "student@classconnect": {
+    legacyEmails: ["student@classconnect.ai", "student@edugrade.ai"],
     role: "STUDENT",
   },
 } as const;
@@ -64,10 +64,19 @@ export async function loginAction(form: FormData) {
 
     if (demoAccount && result.data.password === DEMO_PASSWORD) {
       if (!user) {
-        const legacyUser = await db.user.findUnique({
-          where: { email: demoAccount.legacyEmail },
+        const legacyUsers = await db.user.findMany({
+          where: { email: { in: [...demoAccount.legacyEmails] } },
         });
 
+        // Do not guess which account to migrate if multiple old demo records
+        // exist; that could attach a different profile to the public demo role.
+        if (legacyUsers.length > 1) {
+          throw new Error(
+            "Multiple legacy demo accounts found. Resolve the duplicate records before signing in.",
+          );
+        }
+
+        const legacyUser = legacyUsers[0];
         if (legacyUser?.role === demoAccount.role) {
           const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 12);
           user = await db.user.update({

@@ -8,13 +8,25 @@ async function main() {
 
   // Update existing demo accounts in place to preserve their linked records.
   const currentTeacher = await db.user.findUnique({
-    where: { email: "teacher@classconnect.ai" },
+    where: { email: "teacher@classconnect" },
   });
-  const legacyTeacher = currentTeacher
-    ? null
-    : await db.user.findUnique({ where: { email: "teacher@edugrade.ai" } });
+  const legacyTeacherMatches = currentTeacher
+    ? []
+    : await db.user.findMany({
+        where: {
+          email: {
+            in: ["teacher@classconnect", "teacher@edugrade.ai"],
+          },
+        },
+      });
+  if (legacyTeacherMatches.length > 1) {
+    throw new Error(
+      "Multiple legacy teacher demo accounts were found. Resolve the duplicate records before seeding.",
+    );
+  }
+  const legacyTeacher = legacyTeacherMatches[0] ?? null;
   if (currentTeacher && currentTeacher.role !== Role.TEACHER) {
-    throw new Error("teacher@classconnect.ai is already assigned to a non-teacher account.");
+    throw new Error("teacher@classconnect is already assigned to a non-teacher account.");
   }
   if (legacyTeacher && legacyTeacher.role !== Role.TEACHER) {
     throw new Error("The legacy teacher demo email belongs to a non-teacher account.");
@@ -28,14 +40,14 @@ async function main() {
       ? await db.user.update({
           where: { id: legacyTeacher.id },
           data: {
-            email: "teacher@classconnect.ai",
+            email: "teacher@classconnect",
             passwordHash: demoPasswordHash,
           },
         })
       : await db.user.create({
           data: {
             id: "demo-teacher-user",
-            email: "teacher@classconnect.ai",
+            email: "teacher@classconnect",
             passwordHash: demoPasswordHash,
             name: "Meera Sharma",
             role: Role.TEACHER,
@@ -43,13 +55,25 @@ async function main() {
         });
 
   const currentStudent = await db.user.findUnique({
-    where: { email: "student@classconnect.ai" },
+    where: { email: "student@classconnect" },
   });
-  const legacyStudent = currentStudent
-    ? null
-    : await db.user.findUnique({ where: { email: "student@edugrade.ai" } });
+  const legacyStudentMatches = currentStudent
+    ? []
+    : await db.user.findMany({
+        where: {
+          email: {
+            in: ["student@classconnect", "student@edugrade.ai"],
+          },
+        },
+      });
+  if (legacyStudentMatches.length > 1) {
+    throw new Error(
+      "Multiple legacy student demo accounts were found. Resolve the duplicate records before seeding.",
+    );
+  }
+  const legacyStudent = legacyStudentMatches[0] ?? null;
   if (currentStudent && currentStudent.role !== Role.STUDENT) {
-    throw new Error("student@classconnect.ai is already assigned to a non-student account.");
+    throw new Error("student@classconnect is already assigned to a non-student account.");
   }
   if (legacyStudent && legacyStudent.role !== Role.STUDENT) {
     throw new Error("The legacy student demo email belongs to a non-student account.");
@@ -63,14 +87,14 @@ async function main() {
       ? await db.user.update({
           where: { id: legacyStudent.id },
           data: {
-            email: "student@classconnect.ai",
+            email: "student@classconnect",
             passwordHash: demoPasswordHash,
           },
         })
       : await db.user.create({
           data: {
             id: "demo-student-user",
-            email: "student@classconnect.ai",
+            email: "student@classconnect",
             passwordHash: demoPasswordHash,
             name: "Arjun Mehta",
             role: Role.STUDENT,

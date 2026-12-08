@@ -7,6 +7,7 @@ import {
   classSchema,
   emailChangeSchema,
   generatedContentSchema,
+  loginSchema,
   joinClassSchema,
   quizSchema,
   registerSchema,
@@ -59,6 +60,38 @@ describe("EduGrade validation", () => {
       publish: false,
     });
     expect(parsed.dueAt.toISOString()).toBe("2099-08-30T04:30:00.000Z");
+  });
+  it("accepts the exact teacher and student demo sign-in identifiers", () => {
+    expect(
+      loginSchema.safeParse({
+        email: " TEACHER@CLASSCONNECT ",
+        password: "ClassConnect@123",
+      }).success,
+    ).toBe(true);
+    expect(
+      loginSchema.safeParse({
+        email: "student@classconnect",
+        password: "ClassConnect@123",
+      }).success,
+    ).toBe(true);
+    expect(
+      loginSchema.safeParse({
+        email: "not-an-email",
+        password: "ClassConnect@123",
+      }).success,
+    ).toBe(false);
+  });
+  it("does not allow the demo-only identifiers for new account registration", () => {
+    expect(
+      registerSchema.safeParse({
+        name: "Demo Teacher",
+        email: "teacher@classconnect",
+        password: "StrongPass!42",
+        confirmPassword: "StrongPass!42",
+        role: "TEACHER",
+        subject: "Accountancy",
+      }).success,
+    ).toBe(false);
   });
   it("requires strong matching passwords for registration", () => {
     expect(

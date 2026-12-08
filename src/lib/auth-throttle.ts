@@ -9,9 +9,16 @@ const BLOCK_MS = 15 * 60 * 1000;
 const MAX_ATTEMPTS = 5;
 
 function secret() {
-  if (process.env.NODE_ENV === "production" && !process.env.AUTH_SECRET)
-    throw new Error("AUTH_SECRET is required in production.");
-  return process.env.AUTH_SECRET ?? "development-only-change-me";
+  const value = process.env.AUTH_SECRET?.trim();
+  if (!value) {
+    throw new Error(
+      "AUTH_SECRET must be configured in the server environment.",
+    );
+  }
+  if (Buffer.byteLength(value, "utf8") < 32) {
+    throw new Error("AUTH_SECRET must contain at least 32 bytes.");
+  }
+  return value;
 }
 
 async function clientAddress() {

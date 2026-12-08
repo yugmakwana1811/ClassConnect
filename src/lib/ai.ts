@@ -85,8 +85,8 @@ export async function generateAI(
     }
   }
 
-  console.error(
-    "[EduGrade AI] All permitted OpenRouter models failed; using safe fallback.",
+  console.warn(
+    "[EduGrade AI] OpenRouter models were unavailable; deterministic fallback returned.",
   );
   return { content: fallback(input), provider: "deterministic-fallback" };
 }

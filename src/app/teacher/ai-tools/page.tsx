@@ -125,6 +125,7 @@ export default async function AITools({
   const output = generation
     ? await db.aIContentGeneration.findFirst({
         where: { id: generation, userId: user.id },
+        select: { id: true, output: true, provider: true, approved: true },
       })
     : null;
   return (

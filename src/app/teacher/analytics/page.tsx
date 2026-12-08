@@ -333,7 +333,7 @@ submissionCountByStatus.get("SUBMITTED") ?? 0
           )}
           <h3 style={{ marginTop: "1.5rem" }}>Quiz performance</h3>
           <p className="hint">
-            {quizAttempts.length
+            {quizAttemptsCount
               ? `${quizAttemptsCount} attempts recorded · ${quizAccuracy}% overall accuracy.`
               : "No quiz attempts yet; publish a quiz for a quick concept check."}
           </p>

@@ -1,4 +1,4 @@
-# EduGrade AI production scope
+# Class Connect production scope
 
 ## Implemented
 

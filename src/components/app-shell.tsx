@@ -17,6 +17,7 @@ import {
   Users,
 } from "lucide-react";
 import { Logo } from "./logo";
+import { AppWarmup } from "./app-warmup";
 import { AppNavLink } from "./app-nav-link";
 import { FloatingTooltip } from "./floating-tooltip";
 import { logoutAction } from "@/app/actions";
@@ -94,6 +95,12 @@ export function AppShell({
 }) {
   const groups = user.role === "TEACHER" ? teacherGroups : studentGroups;
   const links = groups.flatMap((group) => group.items);
+  const preloadRoutes = [
+    ...links.map((link) => link.href),
+    ...(user.role === "TEACHER"
+      ? ["/teacher/assignments/new", "/teacher/quizzes/new"]
+      : []),
+  ];
   const mobile = [
     links[0],
     links[1],
@@ -102,6 +109,7 @@ export function AppShell({
   ];
   return (
     <div className="shell">
+      <AppWarmup routes={preloadRoutes} />
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>

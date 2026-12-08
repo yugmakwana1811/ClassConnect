@@ -26,12 +26,39 @@ export default async function ReviewDetail({
       id,
       assignment: { class: { teacherId: user.teacherProfile!.id } },
     },
-    include: {
-      assignment: { include: { class: true } },
-      student: { include: { user: true } },
-      pages: { orderBy: { pageNumber: "asc" } },
-      feedback: { orderBy: { createdAt: "desc" } },
-      result: true,
+    select: {
+      id: true,
+      status: true,
+      submittedAt: true,
+      assignment: {
+        select: {
+          title: true,
+          maxMarks: true,
+          topic: true,
+          class: { select: { name: true, subject: true, grade: true } },
+        },
+      },
+      student: {
+        select: {
+          rollNumber: true,
+          user: { select: { name: true } },
+        },
+      },
+      pages: {
+        select: { id: true, pageNumber: true, name: true },
+        orderBy: { pageNumber: "asc" },
+      },
+      feedback: {
+        select: {
+          id: true,
+          content: true,
+          isAiSuggested: true,
+          approved: true,
+          createdAt: true,
+        },
+        orderBy: { createdAt: "desc" },
+      },
+      result: { select: { marks: true, published: true } },
     },
   });
   if (!s) notFound();
@@ -93,6 +120,8 @@ export default async function ReviewDetail({
                   <img
                     src={`/api/submission-pages/${p.id}`}
                     alt={`Handwritten answer page ${p.pageNumber}`}
+                    loading={p.pageNumber === 1 ? "eager" : "lazy"}
+                    decoding="async"
                     style={{
                       display: "block",
                       width: "100%",

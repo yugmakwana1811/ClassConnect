@@ -1,32 +1,49 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #0b1220;
-  --ink-soft: #334155;
-  --muted: #64748b;
-  --paper: #f6f7fb;
+  --ink: #223148;
+  --ink-soft: #46576d;
+  --muted: #617187;
+  --paper: #f4f8fb;
   --surface: #ffffff;
-  --surface-subtle: #eef1f7;
-  --line: #dfe4ee;
-  --line-strong: #cbd3e1;
-  --navy: #0b1220;
-  --navy-soft: #172036;
-  --teal: #0d766e;
-  --teal-hover: #095f59;
-  --teal-soft: #e7f6f3;
-  --indigo: #5557d9;
-  --indigo-hover: #4446bd;
-  --indigo-soft: #eeefff;
-  --coral: #e5664f;
-  --coral-soft: #fff0ec;
-  --gold: #d49325;
-  --gold-soft: #fff7e6;
-  --danger: #b42318;
-  --success: #13705f;
-  --focus: rgba(85, 87, 217, 0.3);
-  --shadow-sm: 0 1px 2px rgba(11, 18, 32, 0.05);
-  --shadow: 0 16px 44px rgba(11, 18, 32, 0.08);
-  --shadow-lg: 0 28px 80px rgba(11, 18, 32, 0.14);
+  --surface-subtle: #edf3f7;
+  --line: #d9e4ec;
+  --line-strong: #bfd0dc;
+  --navy: #223148;
+  --navy-soft: #dfeaf2;
+  --teal: #287981;
+  --teal-hover: #226871;
+  --teal-soft: #e8f4f4;
+  --indigo: #466fae;
+  --indigo-hover: #385f99;
+  --indigo-soft: #eaf1fb;
+  --coral: #a7566a;
+  --coral-soft: #f9edf1;
+  --gold: #80662f;
+  --gold-soft: #f9f5e9;
+  --danger: #a34052;
+  --success: #25745f;
+  --focus: rgba(70, 111, 174, 0.3);
+  --shadow-sm: 0 2px 8px rgba(45, 74, 99, 0.055);
+  --shadow: 0 12px 34px rgba(45, 74, 99, 0.075);
+  --shadow-lg: 0 24px 64px rgba(45, 74, 99, 0.1);
+  color-scheme: light;
+  --surface-raised: #fbfdff;
+  --surface-tint: #e8f1f7;
+  --danger-soft: #fbedf0;
+  --danger-line: #e7c5cc;
+  --success-soft: #e8f4ef;
+  --success-line: #bdddcf;
+  --warning: #80662f;
+  --warning-ink: #6f5728;
+  --warning-soft: #f9f5e9;
+  --warning-line: #e3d6b5;
+  --chart-blue: #5d82b9;
+  --chart-blue-soft: #c9d9ec;
+  --chart-teal: #4d8f95;
+  --chart-teal-soft: #c4dcde;
+  --chart-periwinkle: #7d8fbd;
+  --chart-slate: #7890a6;
 }
 
 * {
@@ -2583,32 +2600,7 @@ tbody tr:last-child td {
 }
 
 /* Minimal product system */
-:root {
-  --ink: #14161b;
-  --ink-soft: #3f4652;
-  --muted: #68707c;
-  --paper: #f7f7f5;
-  --surface: #ffffff;
-  --surface-subtle: #f1f2f0;
-  --line: #e3e4e0;
-  --line-strong: #cfd2cc;
-  --navy: #151922;
-  --navy-soft: #222733;
-  --teal: #16766d;
-  --teal-hover: #105e57;
-  --teal-soft: #edf7f4;
-  --indigo: #5355cf;
-  --indigo-hover: #4547b7;
-  --indigo-soft: #f0f0fb;
-  --coral: #cf6551;
-  --coral-soft: #fbf0ed;
-  --gold: #b27a22;
-  --gold-soft: #fbf6eb;
-  --focus: rgba(83, 85, 207, 0.26);
-  --shadow-sm: 0 1px 2px rgba(20, 22, 27, 0.04);
-  --shadow: 0 8px 24px rgba(20, 22, 27, 0.06);
-  --shadow-lg: 0 18px 50px rgba(20, 22, 27, 0.09);
-}
+
 
 html,
 body {
@@ -3758,51 +3750,7 @@ body > main[style*="grid-template-columns"] .display {
 }
 
 /* Cool light visual system */
-:root {
-  color-scheme: light;
-  --ink: #223148;
-  --ink-soft: #46576d;
-  --muted: #617187;
-  --paper: #f4f8fb;
-  --surface: #ffffff;
-  --surface-raised: #fbfdff;
-  --surface-subtle: #edf3f7;
-  --surface-tint: #e8f1f7;
-  --line: #d9e4ec;
-  --line-strong: #bfd0dc;
-  --navy: #223148;
-  --navy-soft: #dfeaf2;
-  --teal: #287981;
-  --teal-hover: #226871;
-  --teal-soft: #e8f4f4;
-  --indigo: #466fae;
-  --indigo-hover: #385f99;
-  --indigo-soft: #eaf1fb;
-  --coral: #a7566a;
-  --coral-soft: #f9edf1;
-  --gold: #80662f;
-  --gold-soft: #f9f5e9;
-  --danger: #a34052;
-  --danger-soft: #fbedf0;
-  --danger-line: #e7c5cc;
-  --success: #25745f;
-  --success-soft: #e8f4ef;
-  --success-line: #bdddcf;
-  --warning: #80662f;
-  --warning-ink: #6f5728;
-  --warning-soft: #f9f5e9;
-  --warning-line: #e3d6b5;
-  --focus: rgba(70, 111, 174, 0.3);
-  --chart-blue: #5d82b9;
-  --chart-blue-soft: #c9d9ec;
-  --chart-teal: #4d8f95;
-  --chart-teal-soft: #c4dcde;
-  --chart-periwinkle: #7d8fbd;
-  --chart-slate: #7890a6;
-  --shadow-sm: 0 2px 8px rgba(45, 74, 99, 0.055);
-  --shadow: 0 12px 34px rgba(45, 74, 99, 0.075);
-  --shadow-lg: 0 24px 64px rgba(45, 74, 99, 0.1);
-}
+
 
 html,
 body,
@@ -6192,4 +6140,69 @@ tbody tr:hover {
   to {
     background-position: -120% 0;
   }
+}
+
+/* Rendering-cost reductions: preserve the cool-light visual system with fewer GPU effects. */
+.loading-glow {
+  filter: none;
+  animation: none;
+}
+
+.loading-panel {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.loading-orbit-ring,
+.loading-orbit-core,
+.loading-progress span {
+  animation: none;
+}
+
+.loading-progress span {
+  width: 64%;
+}
+
+.topbar,
+.marketing-nav,
+.cinematic-marketing .feature-atlas-filters {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.topbar {
+  background: rgba(246, 247, 251, 0.98);
+}
+
+.marketing-nav,
+.cinematic-nav {
+  background: rgba(251, 252, 255, 0.98);
+}
+
+.cinematic-marketing .cinematic-nav,
+.cinematic-marketing .cinematic-signal,
+.cinematic-marketing .cinematic-hero-proof,
+.cinematic-marketing .cinematic-cycle-rail,
+.cinematic-marketing .cinematic-ui-window {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.cinematic-marketing .cinematic-orb-one,
+.cinematic-marketing .cinematic-orb-two,
+.cinematic-marketing .cinematic-hero-product,
+.cinematic-marketing .cinematic-signal-review,
+.cinematic-marketing .cinematic-signal-ai,
+.cinematic-marketing .cinematic-signal-progress {
+  animation: none;
+}
+
+.cinematic-marketing .cinematic-depth-1,
+.cinematic-marketing .cinematic-product-orbit::before {
+  filter: none;
+}
+
+.deferred-home-placeholder {
+  animation: none;
 }

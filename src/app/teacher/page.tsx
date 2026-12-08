@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import {
   ArrowRight,
   CheckCircle2,
@@ -13,6 +14,49 @@ import { PageHeader, SafetyNote, StatCard } from "@/components/ui";
 import { formatDateTime } from "@/lib/utils";
 import { topicPerformance } from "@/lib/analytics";
 
+async function ActivityLedger({ userId }: { userId: string }) {
+  const activities = await db.activityLog.findMany({
+    where: { userId },
+    select: { id: true, action: true, createdAt: true },
+    orderBy: { createdAt: "desc" },
+    take: 6,
+  });
+  return (
+      <section className="card card-pad">
+          <div className="panel-head">
+            <div>
+              <div className="eyebrow">Recent activity</div>
+              <h2>Workspace ledger</h2>
+            </div>
+            <CheckCircle2 color="var(--teal)" />
+          </div>
+          <div className="activity-list">
+            {activities.length ? (
+              activities.map((a) => (
+                <div key={a.id} className="activity-item">
+                  <span className="activity-icon">
+                    <CheckCircle2 size={15} />
+                  </span>
+                  <div>
+                    <strong style={{ display: "block", fontSize: ".83rem" }}>
+                      {a.action}
+                    </strong>
+                    <small className="hint">
+                      {formatDateTime(a.createdAt)}
+                    </small>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="hint">
+                Your recent account activity will appear here.
+              </p>
+            )}
+          </div>
+      </section>
+  );
+}
+
 export default async function TeacherDashboard() {
   const user = await requireUser("TEACHER");
   const tid = user.teacherProfile!.id;
@@ -24,7 +68,6 @@ export default async function TeacherDashboard() {
     results,
     announcements,
     generations,
-    activities,
   ] = await Promise.all([
     db.classRoom.count({ where: { teacherId: tid } }),
     db.classEnrollment.count({ where: { class: { teacherId: tid } } }),
@@ -56,11 +99,6 @@ export default async function TeacherDashboard() {
     }),
     db.announcement.count({ where: { class: { teacherId: tid } } }),
     db.aIContentGeneration.count({ where: { userId: user.id } }),
-    db.activityLog.findMany({
-      where: { userId: user.id },
-      orderBy: { createdAt: "desc" },
-      take: 6,
-    }),
   ]);
   const average = results.length
     ? Math.round(
@@ -188,38 +226,9 @@ export default async function TeacherDashboard() {
           </div>
           <SafetyNote />
         </section>
-        <section className="card card-pad">
-          <div className="panel-head">
-            <div>
-              <div className="eyebrow">Recent activity</div>
-              <h2>Workspace ledger</h2>
-            </div>
-            <CheckCircle2 color="var(--teal)" />
-          </div>
-          <div className="activity-list">
-            {activities.length ? (
-              activities.map((a) => (
-                <div key={a.id} className="activity-item">
-                  <span className="activity-icon">
-                    <CheckCircle2 size={15} />
-                  </span>
-                  <div>
-                    <strong style={{ display: "block", fontSize: ".83rem" }}>
-                      {a.action}
-                    </strong>
-                    <small className="hint">
-                      {formatDateTime(a.createdAt)}
-                    </small>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <p className="hint">
-                Your recent account activity will appear here.
-              </p>
-            )}
-          </div>
-        </section>
+        <Suspense fallback={<section className="card card-pad"><p className="hint">Loading recent activity…</p></section>}>
+          <ActivityLedger userId={user.id} />
+        </Suspense>
       </div>
     </div>
   );

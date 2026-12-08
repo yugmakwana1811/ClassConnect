@@ -74,8 +74,21 @@ export const getCurrentUser = cache(async function getCurrentUser() {
   if (!token) return null;
   const session = await db.session.findUnique({
     where: { tokenHash: hash(token) },
-    include: {
-      user: { include: { teacherProfile: true, studentProfile: true } },
+    select: {
+      expiresAt: true,
+      user: {
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          role: true,
+          avatarUrl: true,
+          teacherProfile: { select: { id: true, school: true, subject: true } },
+          studentProfile: {
+            select: { id: true, school: true, grade: true, rollNumber: true },
+          },
+        },
+      },
     },
   });
   if (!session || session.expiresAt < new Date()) return null;

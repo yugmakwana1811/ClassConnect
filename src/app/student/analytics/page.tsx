@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import {
   BookOpenCheck,
   CheckCircle2,
@@ -13,9 +14,39 @@ import { PageHeader, StatCard } from "@/components/ui";
 
 export default async function StudentAnalytics() {
   const user = await requireUser("STUDENT");
-  const studentId = user.studentProfile!.id;
-  const [assignments, submissions, attempts, activities] = await Promise.all([
-    db.assignment.findMany({
+  return (
+    <div className="page">
+      <PageHeader
+        eyebrow="My progress"
+        title="Use evidence to revise smarter"
+        description="Progress is more than one mark. These patterns come from your own published results, quiz attempts, completion, and learning activity."
+      />
+      <Suspense fallback={<div className="card card-pad"><p className="hint">Loading your analytics and progress charts…</p></div>}>
+        <StudentAnalyticsPanels
+          studentId={user.studentProfile!.id}
+          userId={user.id}
+        />
+      </Suspense>
+    </div>
+  );
+}
+
+async function StudentAnalyticsPanels({
+  studentId,
+  userId,
+}: {
+  studentId: string;
+  userId: string;
+}) {
+  const [
+    assignmentCount,
+    submissions,
+    submissionStatuses,
+    quizAttemptGroups,
+    quizQuestionGroups,
+    activities,
+  ] = await Promise.all([
+    db.assignment.count({
       where: {
         status: "PUBLISHED",
         class: { enrollments: { some: { studentId } } },
@@ -23,20 +54,59 @@ export default async function StudentAnalytics() {
     }),
     db.submission.findMany({
       where: { studentId },
-      include: { assignment: true, result: true },
+      select: {
+        status: true,
+        updatedAt: true,
+        result: { select: { marks: true, published: true } },
+        assignment: { select: { maxMarks: true, topic: true, title: true } },
+      },
       orderBy: { updatedAt: "asc" },
     }),
-    db.quizAttempt.findMany({
+    db.submission.groupBy({
+      by: ["status"],
       where: { studentId },
-      include: { quiz: { include: { questions: true } } },
+      _count: { _all: true },
+    }),
+    db.quizAttempt.groupBy({
+      by: ["quizId"],
+      where: { studentId },
+      _count: { _all: true },
+      _sum: { score: true },
+    }),
+    db.quizQuestion.groupBy({
+      by: ["quizId"],
+      where: { quiz: { attempts: { some: { studentId } } } },
+      _sum: { marks: true },
     }),
     db.activityLog.findMany({
-      where: { userId: user.id },
+      where: { userId },
       select: { createdAt: true },
       orderBy: { createdAt: "desc" },
       take: 120,
     }),
   ]);
+  const submissionCountByStatus = new Map(
+    submissionStatuses.map((item) => [item.status, item._count._all]),
+  );
+  const completedCount = [...submissionCountByStatus.entries()]
+    .filter(([status]) => status !== "DRAFT")
+    .reduce((sum, [, count]) => sum + count, 0);
+  const attemptsCount = quizAttemptGroups.reduce(
+    (sum, item) => sum + item._count._all,
+    0,
+  );
+  const quizMarksById = new Map(
+    quizQuestionGroups.map((item) => [item.quizId, item._sum.marks ?? 0]),
+  );
+  const quizMaximum = quizAttemptGroups.reduce(
+    (sum, item) =>
+      sum + (quizMarksById.get(item.quizId) ?? 0) * item._count._all,
+    0,
+  );
+  const quizScore = quizAttemptGroups.reduce(
+    (sum, item) => sum + Number(item._sum.score ?? 0),
+    0,
+  );
   const scored = submissions.filter(
     (submission) => submission.result?.published,
   );
@@ -48,19 +118,6 @@ export default async function StudentAnalytics() {
   const average = scores.length
     ? Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length)
     : 0;
-  const quizMaximum = attempts.reduce(
-    (sum, attempt) =>
-      sum +
-      attempt.quiz.questions.reduce(
-        (questionSum, question) => questionSum + question.marks,
-        0,
-      ),
-    0,
-  );
-  const quizScore = attempts.reduce(
-    (sum, attempt) => sum + Number(attempt.score),
-    0,
-  );
   const quizAccuracy = quizMaximum
     ? Math.round((quizScore / quizMaximum) * 100)
     : 0;
@@ -77,13 +134,9 @@ export default async function StudentAnalytics() {
   const streak = learningStreak(
     activities.map((activity) => activity.createdAt),
   );
+
   return (
-    <div className="page">
-      <PageHeader
-        eyebrow="My progress"
-        title="Use evidence to revise smarter"
-        description="Progress is more than one mark. These patterns come from your own published results, quiz attempts, completion, and learning activity."
-      />
+    <>
       <div className="grid-auto">
         <StatCard
           label="Average score"
@@ -97,26 +150,18 @@ export default async function StudentAnalytics() {
         />
         <StatCard
           label="Completed assignments"
-          value={
-            submissions.filter((submission) => submission.status !== "DRAFT")
-              .length
-          }
+          value={completedCount}
           icon={CheckCircle2}
         />
         <StatCard
           label="Pending assignments"
-          value={Math.max(
-            0,
-            assignments.length -
-              submissions.filter((submission) => submission.status !== "DRAFT")
-                .length,
-          )}
+          value={Math.max(0, assignmentCount - completedCount)}
           icon={Clock3}
           tone="coral"
         />
         <StatCard
           label="Quiz accuracy"
-          value={attempts.length ? `${quizAccuracy}%` : "—"}
+          value={attemptsCount ? `${quizAccuracy}%` : "—"}
           icon={Target}
           tone="gold"
         />
@@ -128,7 +173,7 @@ export default async function StudentAnalytics() {
         />
         <StatCard
           label="Practice attempts"
-          value={attempts.length}
+          value={attemptsCount}
           icon={BookOpenCheck}
         />
       </div>
@@ -255,6 +300,7 @@ export default async function StudentAnalytics() {
           </p>
         </aside>
       </div>
-    </div>
+
+    </>
   );
 }

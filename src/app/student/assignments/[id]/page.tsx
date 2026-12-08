@@ -31,18 +31,28 @@ export default async function StudentAssignment({
       status: { in: ["PUBLISHED", "CLOSED"] },
       class: { enrollments: { some: { studentId: user.studentProfile!.id } } },
     },
-    include: {
-      class: true,
-      attachments: true,
+    select: {
+      id: true,
+      title: true,
+      description: true,
+      instructions: true,
+      type: true,
+      maxMarks: true,
+      dueAt: true,
+      status: true,
+      class: { select: { name: true } },
+      attachments: { select: { id: true } },
       submissions: {
         where: { studentId: user.studentProfile!.id },
-        include: {
-          pages: { orderBy: { pageNumber: "asc" } },
-          result: true,
-          feedback: {
-            where: { approved: true },
-            orderBy: { createdAt: "desc" },
+        select: {
+          id: true,
+          status: true,
+          submittedAt: true,
+          pages: {
+            select: { id: true, pageNumber: true },
+            orderBy: { pageNumber: "asc" },
           },
+          result: { select: { published: true } },
         },
       },
     },
@@ -183,6 +193,8 @@ export default async function StudentAssignment({
                     <img
                       src={`/api/submission-pages/${p.id}`}
                       alt={`Submitted page ${p.pageNumber}`}
+                      loading={p.pageNumber === 1 ? "eager" : "lazy"}
+                      decoding="async"
                       style={{
                         width: "100%",
                         aspectRatio: "3/4",
@@ -237,6 +249,8 @@ export default async function StudentAssignment({
                     key={p.id}
                     src={`/api/submission-pages/${p.id}`}
                     alt={`Submitted page ${p.pageNumber}`}
+                    loading={p.pageNumber === 1 ? "eager" : "lazy"}
+                    decoding="async"
                     style={{
                       width: "100%",
                       aspectRatio: "3/4",

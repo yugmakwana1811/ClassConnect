@@ -11,11 +11,25 @@ export default async function ReviewQueue() {
       assignment: { class: { teacherId: user.teacherProfile!.id } },
       status: { not: "DRAFT" },
     },
-    include: {
-      assignment: { include: { class: true } },
-      student: { include: { user: true } },
-      pages: true,
-      result: true,
+    select: {
+      id: true,
+      status: true,
+      submittedAt: true,
+      assignment: {
+        select: {
+          title: true,
+          maxMarks: true,
+          class: { select: { name: true } },
+        },
+      },
+      student: {
+        select: {
+          rollNumber: true,
+          user: { select: { name: true } },
+        },
+      },
+      _count: { select: { pages: true } },
+      result: { select: { marks: true } },
     },
     orderBy: { submittedAt: "desc" },
   });
@@ -70,7 +84,7 @@ export default async function ReviewQueue() {
                     {s.assignment.title}
                     <div className="hint">{s.assignment.class.name}</div>
                   </td>
-                  <td>{s.pages.length}</td>
+                  <td>{s._count.pages}</td>
                   <td>{s.submittedAt ? formatDateTime(s.submittedAt) : "—"}</td>
                   <td>
                     <span

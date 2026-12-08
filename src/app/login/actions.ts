@@ -3,7 +3,7 @@
 import bcrypt from "bcryptjs";
 import type { User } from "@prisma/client";
 import { redirect } from "next/navigation";
-import { db, ensureDatabaseConnection } from "@/lib/db";
+import { db } from "@/lib/db";
 import { createSession } from "@/lib/auth";
 import { loginSchema } from "@/lib/validation";
 import {
@@ -43,9 +43,6 @@ export async function loginAction(form: FormData) {
   }
 
   try {
-    // Wake and verify a Neon compute before the first auth-table query.
-    await ensureDatabaseConnection();
-
     // Keep all session, rate-limit, and database work in the same guarded
     // block so failures always return a visible message on the login page.
     const throttleKey = await authThrottleKey("login", result.data.email);

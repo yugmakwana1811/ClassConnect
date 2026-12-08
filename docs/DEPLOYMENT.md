@@ -24,7 +24,7 @@ Generate application secrets locally with `openssl rand -base64 32`. Add values 
 6. Validate with `npm run check`.
 7. Deploy with `vercel --prod` or connect the GitHub repository to Vercel.
 
-The seed is idempotent and is not required for normal user registration. For an existing database that already has the expo demo data, run `npm run db:seed` once against that database after deploying this change. It updates the existing teacher account in place, preserving its linked classroom data, and leaves the student preview account unchanged. Do not run it automatically on every deployment.
+The seed is idempotent and is not required for normal user registration. For an existing database that already has the expo demo data, run `npm run db:seed` once against that database after deploying this change. It updates both existing demo accounts in place, preserving their linked teacher, student, and classroom data. Do not run it automatically on every deployment.
 
 ## Existing database baseline
 

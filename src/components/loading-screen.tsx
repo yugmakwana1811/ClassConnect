@@ -5,13 +5,22 @@ export function LoadingScreen({
 }: {
   compact?: boolean;
 }) {
+  if (compact) {
+    return (
+      <div
+        className="route-loading"
+        role="status"
+        aria-live="polite"
+        aria-busy="true"
+      >
+        <span className="route-loading-indicator" aria-hidden="true" />
+        <span>Loading workspace…</span>
+      </div>
+    );
+  }
+
   return (
-    <div
-      className={`loading-screen${compact ? " loading-screen-compact" : ""}`}
-      role="status"
-      aria-live="polite"
-      aria-busy="true"
-    >
+    <div className="loading-screen" role="status" aria-live="polite" aria-busy="true">
       <div className="loading-glow loading-glow-one" aria-hidden="true" />
       <div className="loading-glow loading-glow-two" aria-hidden="true" />
 

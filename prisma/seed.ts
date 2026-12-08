@@ -4,44 +4,84 @@ import bcrypt from "bcryptjs";
 const db = new PrismaClient();
 
 async function main() {
-  const teacherPasswordHash = "$2b$12$TQMAw4QIE.8Q09thTzMs.uRsEV.NhQSHZL5u4ojmkxNpTNJWKafhS";
-  const studentPasswordHash = await bcrypt.hash("EduGrade@123", 12);
+  const demoPasswordHash = "$2b$12$bEmSX9vUnimfXukM0wX6s.SOcmoA4b7qpb.d8nrAw9EW7XR3QxUcC";
 
-  // Migrate the existing demo teacher in place so its profile, classes, and work remain linked.
+  // Update existing demo accounts in place to preserve their linked records.
   const currentTeacher = await db.user.findUnique({
     where: { email: "teacher@classconnect.ai" },
   });
   const legacyTeacher = currentTeacher
     ? null
     : await db.user.findUnique({ where: { email: "teacher@edugrade.ai" } });
+  if (currentTeacher && currentTeacher.role !== Role.TEACHER) {
+    throw new Error("teacher@classconnect.ai is already assigned to a non-teacher account.");
+  }
+  if (legacyTeacher && legacyTeacher.role !== Role.TEACHER) {
+    throw new Error("The legacy teacher demo email belongs to a non-teacher account.");
+  }
   const teacher = currentTeacher
     ? await db.user.update({
         where: { id: currentTeacher.id },
-        data: { passwordHash: teacherPasswordHash },
+        data: { passwordHash: demoPasswordHash },
       })
     : legacyTeacher
       ? await db.user.update({
           where: { id: legacyTeacher.id },
           data: {
             email: "teacher@classconnect.ai",
-            passwordHash: teacherPasswordHash,
+            passwordHash: demoPasswordHash,
           },
         })
       : await db.user.create({
           data: {
             id: "demo-teacher-user",
             email: "teacher@classconnect.ai",
-            passwordHash: teacherPasswordHash,
+            passwordHash: demoPasswordHash,
             name: "Meera Sharma",
             role: Role.TEACHER,
           },
         });
 
-  const student = await db.user.upsert({
-    where: { email: "student@edugrade.ai" },
-    update: { passwordHash: studentPasswordHash },
-    create: { id: "demo-student-user", email: "student@edugrade.ai", passwordHash: studentPasswordHash, name: "Arjun Mehta", role: Role.STUDENT },
+  const currentStudent = await db.user.findUnique({
+    where: { email: "student@classconnect.ai" },
   });
+  const legacyStudent = currentStudent
+    ? null
+    : await db.user.findUnique({ where: { email: "student@edugrade.ai" } });
+  if (currentStudent && currentStudent.role !== Role.STUDENT) {
+    throw new Error("student@classconnect.ai is already assigned to a non-student account.");
+  }
+  if (legacyStudent && legacyStudent.role !== Role.STUDENT) {
+    throw new Error("The legacy student demo email belongs to a non-student account.");
+  }
+  const student = currentStudent
+    ? await db.user.update({
+        where: { id: currentStudent.id },
+        data: { passwordHash: demoPasswordHash },
+      })
+    : legacyStudent
+      ? await db.user.update({
+          where: { id: legacyStudent.id },
+          data: {
+            email: "student@classconnect.ai",
+            passwordHash: demoPasswordHash,
+          },
+        })
+      : await db.user.create({
+          data: {
+            id: "demo-student-user",
+            email: "student@classconnect.ai",
+            passwordHash: demoPasswordHash,
+            name: "Arjun Mehta",
+            role: Role.STUDENT,
+          },
+        });
+
+  // Revoke previous sessions after rotating both demo accounts.
+  await db.session.deleteMany({
+    where: { userId: { in: [teacher.id, student.id] } },
+  });
+
   const teacherProfile = await db.teacherProfile.upsert({ where: { userId: teacher.id }, update: {}, create: { id: "demo-teacher-profile", userId: teacher.id, school: "Vidya Bharati Senior Secondary School", subject: "Accountancy" } });
   const studentProfile = await db.studentProfile.upsert({ where: { userId: student.id }, update: {}, create: { id: "demo-student-profile", userId: student.id, school: "Vidya Bharati Senior Secondary School", grade: "12", rollNumber: "12-C-17" } });
   const classroom = await db.classRoom.upsert({
@@ -104,7 +144,7 @@ async function main() {
     { userId: teacher.id, action: "Generated lesson plan", entityType: "AIContentGeneration" },
     { userId: student.id, action: "Viewed feedback", entityType: "Result", entityId: submission.id },
   ] });
-  console.log("ClassConnect demo data seeded.");
+  console.log("ClassConnect teacher and student demo accounts seeded.");
 }
 
 main().finally(() => db.$disconnect());

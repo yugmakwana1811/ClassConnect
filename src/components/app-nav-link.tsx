@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { FloatingTooltip } from "./floating-tooltip";
 
@@ -15,6 +16,7 @@ export function AppNavLink({
   icon: ReactNode;
 }) {
   const pathname = usePathname();
+  const [prefetchOnIntent, setPrefetchOnIntent] = useState(false);
   const isOverview = href === "/teacher" || href === "/student";
   const active = isOverview ? pathname === href : pathname.startsWith(href);
 
@@ -22,6 +24,10 @@ export function AppNavLink({
     <Link
       className="nav-link"
       href={href}
+      prefetch={prefetchOnIntent}
+      onMouseEnter={() => setPrefetchOnIntent(true)}
+      onFocus={() => setPrefetchOnIntent(true)}
+      onTouchStart={() => setPrefetchOnIntent(true)}
       aria-label={label}
       aria-current={active ? "page" : undefined}
     >

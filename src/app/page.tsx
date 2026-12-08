@@ -16,13 +16,15 @@ import {
   CinematicController,
   CinematicLayers,
 } from "@/components/cinematic-controller";
-import { CinematicInterfaceShowcase } from "@/components/cinematic-interface-showcase";
 import { FloatingTooltip } from "@/components/floating-tooltip";
-import { FeatureAtlas } from "@/components/feature-atlas";
-import { HoverExpand } from "@/components/hover-expand";
 import { Logo } from "@/components/logo";
-import { MotionAccordion } from "@/components/motion-accordion";
 import { MotionNavigationMenu } from "@/components/motion-navigation-menu";
+import {
+  DeferredFaqAccordion,
+  DeferredFeatureAtlas,
+  DeferredInterfaceTour,
+  DeferredWorkflowGallery,
+} from "@/components/deferred-home-sections";
 
 const cycle = [
   "Plan",
@@ -340,7 +342,7 @@ export default function Home() {
             </p>
           </div>
           <div data-cinematic-reveal>
-            <CinematicInterfaceShowcase />
+            <DeferredInterfaceTour />
           </div>
         </div>
       </section>
@@ -366,7 +368,7 @@ export default function Home() {
             </p>
           </div>
           <div data-cinematic-reveal>
-            <FeatureAtlas />
+            <DeferredFeatureAtlas />
           </div>
         </div>
       </section>
@@ -518,7 +520,7 @@ export default function Home() {
             </p>
           </div>
           <div data-cinematic-reveal>
-            <HoverExpand items={teachingMoments} />
+            <DeferredWorkflowGallery items={teachingMoments} />
           </div>
         </div>
       </section>
@@ -598,7 +600,7 @@ export default function Home() {
             </Link>
           </div>
           <div data-cinematic-reveal>
-            <MotionAccordion items={frequentlyAskedQuestions} />
+            <DeferredFaqAccordion items={frequentlyAskedQuestions} />
           </div>
         </div>
       </section>

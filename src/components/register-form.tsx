@@ -5,6 +5,7 @@ import { GraduationCap, UserRound } from "lucide-react";
 import { registerAction } from "@/app/auth-actions";
 import { SubmitButton } from "@/components/submit-button";
 import { GradeSelect } from "@/components/education-selects";
+import { PasswordField } from "@/components/password-field";
 
 export function RegisterForm() {
   const [role, setRole] = useState<"TEACHER" | "STUDENT">("TEACHER");
@@ -123,10 +124,8 @@ export function RegisterForm() {
       )}
       <label>
         <span className="label">Password</span>
-        <input
-          className="field"
+        <PasswordField
           name="password"
-          type="password"
           autoComplete="new-password"
           minLength={10}
           maxLength={128}
@@ -140,10 +139,8 @@ export function RegisterForm() {
       </label>
       <label>
         <span className="label">Confirm password</span>
-        <input
-          className="field"
+        <PasswordField
           name="confirmPassword"
-          type="password"
           autoComplete="new-password"
           minLength={10}
           maxLength={128}

@@ -2,7 +2,9 @@ import { checkDatabaseConnection } from "@/lib/db";
 
 export async function GET() {
   const database = await checkDatabaseConnection();
-  const storageConfigured = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+  const storageConfigured = Boolean(
+    process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN,
+  );
   const aiConfigured = Boolean(process.env.OPENROUTER_API_KEY?.trim());
   return Response.json(
     {

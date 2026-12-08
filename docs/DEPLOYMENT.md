@@ -6,9 +6,9 @@ EduGrade AI is a Next.js 16 application designed for Node.js 24, PostgreSQL, and
 
 Copy `.env.example` to `.env.local` for local development. Never commit `.env.local` or paste production values into source code.
 
-- `DATABASE_URL`: pooled PostgreSQL connection string with TLS enabled.
+- `DATABASE_URL`: pooled PostgreSQL connection string with TLS enabled. The runtime applies a 15-second minimum connection and pool timeout for Neon cold starts, while preserving explicitly higher or unlimited values.
 - `AUTH_SECRET`: at least 32 random bytes; signs session-token hashes and authentication throttle keys.
-- `BLOB_READ_WRITE_TOKEN`: private Vercel Blob token used for teaching resources and answer pages.
+- Private `Vercel Blob` store: connect a private Blob store to the Vercel project and its production environment. Vercel supplies `BLOB_STORE_ID` and request-scoped OIDC authentication; the application uses these automatically. `BLOB_READ_WRITE_TOKEN` remains supported for local development and non-Vercel deployments, but is not required for a connected Vercel project.
 - `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`: stable 32-byte base64 key shared by all production instances.
 - `OPENROUTER_API_KEY`: optional server-only OpenRouter credential. The app uses deterministic, teacher-safe fallback generation when absent. The backend always requests `nvidia/nemotron-3-ultra-550b-a55b:free`; there is no model-selection environment variable or client input.
 
@@ -17,7 +17,7 @@ Generate application secrets locally with `openssl rand -base64 32`. Add values 
 ## Fresh environment
 
 1. Create a PostgreSQL database and a private Blob store.
-2. Configure the environment variables above.
+2. Connect the private Blob store to the Vercel project and configure the environment variables above. For local development, set `BLOB_READ_WRITE_TOKEN` if testing Blob uploads.
 3. Install dependencies with `npm ci`.
 4. Apply versioned migrations with `npm run db:deploy`.
 5. Load the expo scenario with `npm run db:seed` when demo accounts and sample classroom data are required.

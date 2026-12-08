@@ -163,7 +163,7 @@ export default async function AITools({
               <Sparkles size={16} /> Generate complete draft
             </SubmitButton>
             <p className="hint" style={{ margin: 0 }}>
-              EduGrade securely selects a subject-matched model. The model used
+              Class Connect securely selects a subject-matched model. The model used
               is shown with every draft.
             </p>
           </form>

@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 const db = new PrismaClient();
 
 async function main() {
-  const teacherPasswordHash = await bcrypt.hash("ClassConnect@123", 12);
+  const teacherPasswordHash = "$2b$12$TQMAw4QIE.8Q09thTzMs.uRsEV.NhQSHZL5u4ojmkxNpTNJWKafhS";
   const studentPasswordHash = await bcrypt.hash("EduGrade@123", 12);
 
   // Migrate the existing demo teacher in place so its profile, classes, and work remain linked.

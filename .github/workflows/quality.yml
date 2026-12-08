@@ -14,6 +14,13 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan repository history for exposed secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -21,12 +28,13 @@ jobs:
       - run: npm ci
       - run: npm run db:validate
         env:
-          DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/edugrade
+          DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/classconnect
       - run: npm run typecheck
       - run: npm run lint
+      - run: npm run check:branding
       - run: npm test
       - run: npm run build
         env:
-          DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/edugrade
+          DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/classconnect
           AUTH_SECRET: ci-only-not-used-for-runtime-000000000000
       - run: npm audit --omit=dev --audit-level=high

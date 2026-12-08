@@ -45,9 +45,6 @@ yarn-error.log*
 next-env.d.ts
 
 # credentials and private material
-.env
-.env.*
-!.env.example
 *.secret
 *.key
 *.p12

@@ -97,8 +97,8 @@ export default async function Login({
                 >
                   Student preview
                 </strong>
-                <small className="hint">student@edugrade.ai</small>
-                <small className="hint">Password: EduGrade@123</small>
+                <small className="hint">student@classconnect.ai</small>
+                <small className="hint">Password: ClassConnect@123</small>
               </div>
               <small className="hint" style={{ gridColumn: "1 / -1" }}>
                 Use the password shown under each preview account.

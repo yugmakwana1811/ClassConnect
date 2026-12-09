@@ -149,18 +149,19 @@ export default async function AIHelp({
               <AIResponseReader key={output.id} content={output.output} />
               <form action={saveGeneratedContentAction}>
                 <input type="hidden" name="id" value={output.id} />
-                <textarea
-                  className="field"
-                  name="output"
-                  defaultValue={output.output}
-                  style={{ minHeight: 480, lineHeight: 1.65 }}
-                />
+                <label>
+                  <span className="label">Editable content</span>
+                  <textarea
+                    className="field"
+                    name="output"
+                    defaultValue={output.output}
+                    required
+                    style={{ minHeight: 480, lineHeight: 1.65 }}
+                  />
+                </label>
                 <input type="hidden" name="approved" value="off" />
-                <SubmitButton
-                  className="btn btn-secondary"
-                  pendingText="Saving notes…"
-                >
-                  <PencilLine size={16} /> Save my notes
+                <SubmitButton pendingText="Saving notes…">
+                  <PencilLine size={16} /> Save my edits
                 </SubmitButton>
               </form>
             </>

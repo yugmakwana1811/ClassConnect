@@ -99,7 +99,7 @@ export default async function AIHelp({
                 placeholder="e.g. Full chapter notes, a 3-session timetable, 10 CBSE-style questions with answers, and worked examples."
               />
             </label>
-            <SubmitButton pendingText="Generating your study material…">
+            <SubmitButton pendingText="Generating your study material…" generationPreview>
               <Sparkles size={16} /> Generate complete support
             </SubmitButton>
             <p className="hint" style={{ margin: 0 }}>
@@ -191,7 +191,13 @@ export default async function AIHelp({
               </form>
             </>
           ) : (
-            <div
+            <>
+              <AIResponseReader
+                content=""
+                idleTitle="Your complete revision pack appears here"
+                idleDescription="Start generating to see the draft plan and writing artifacts appear live."
+              />
+              <div
               style={{
                 height: 450,
                 display: "grid",
@@ -218,6 +224,7 @@ export default async function AIHelp({
                 </p>
               </div>
             </div>
+            </>
           )}
         </section>
       </div>

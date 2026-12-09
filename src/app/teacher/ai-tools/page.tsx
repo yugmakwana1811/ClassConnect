@@ -21,7 +21,6 @@ import { Alert, PageHeader, SafetyNote } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { AIResponseReader } from "@/components/ai-response-reader";
 import { GradeSubjectFields } from "@/components/education-selects";
-import { AIResponseReader } from "@/components/ai-response-reader";
 import {
   aiProviderFallbackMessage,
   aiProviderLabel,

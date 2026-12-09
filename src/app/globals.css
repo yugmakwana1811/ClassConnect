@@ -6078,3 +6078,71 @@ tbody tr:hover {
   background-size: 220% 100%;
 }
 
+/* A compact, premium loading moment instead of an empty waiting screen. */
+.loading-screen {
+  background:
+    radial-gradient(circle at 50% 38%, rgba(115, 87, 216, 0.16), transparent 28%),
+    radial-gradient(circle at 18% 82%, rgba(223, 95, 154, 0.1), transparent 25%),
+    linear-gradient(135deg, #f8f6ff 0%, #f4fbfa 100%);
+}
+
+.loading-panel {
+  width: min(100%, 368px);
+  padding: 1.55rem 1.7rem 1.45rem;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 26px 70px rgba(70, 53, 128, 0.16),
+    0 4px 14px rgba(45, 74, 99, 0.07),
+    inset 0 1px rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.loading-brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, var(--violet), var(--pink));
+  box-shadow: 0 10px 22px rgba(115, 87, 216, 0.25);
+}
+
+.loading-brand-name {
+  font-size: 1rem;
+}
+
+.loading-orbit {
+  width: 84px;
+  height: 84px;
+  margin: 1.35rem 0 1.15rem;
+}
+
+.loading-orbit-core {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  color: var(--violet);
+  background: linear-gradient(145deg, #fff, #f1edff);
+  box-shadow: 0 12px 28px rgba(115, 87, 216, 0.17);
+}
+
+.loading-copy strong {
+  font-size: 1.08rem;
+}
+
+.loading-copy > span {
+  font-size: .82rem;
+  line-height: 1.5;
+}
+
+.loading-progress {
+  height: 5px;
+  margin-top: 1.25rem;
+  background: rgba(115, 87, 216, 0.1);
+}
+
+.loading-progress span {
+  background: linear-gradient(90deg, var(--violet), var(--pink), var(--teal));
+}
+

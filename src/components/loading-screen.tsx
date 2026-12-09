@@ -44,7 +44,7 @@ export function LoadingScreen({
         </div>
 
         <div className="loading-copy">
-          <strong>Preparing your learning workspace</strong>
+          <strong>Workspace loading</strong>
           <span>Bringing your classes, insights, and tools into focus.</span>
         </div>
 

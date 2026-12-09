@@ -59,17 +59,34 @@ export function AIResponseReader({
   const replay = () => setVisibleLines(0);
   const thinking = thinkingLines.slice(0, thinkingLinesVisible);
   const idle = !content && !isGenerating;
-  const done = idle || (content ? visibleLines >= lines.length : thinkingLinesVisible >= thinkingLines.length);
+  const streaming = Boolean(content) && visibleLines < lines.length;
+  const done = content ? !streaming : !isGenerating;
 
   return (
     <div className="ai-reader" aria-live="polite">
       <div className="ai-reader-bar">
         <span className="ai-reader-orb"><Sparkles size={15} /></span>
         <span>
-          <strong>{idle ? idleTitle : isGenerating ? "Class Connect is thinking" : "Class Connect finished"}</strong>
-          <small>{idle ? idleDescription : isGenerating && !content ? "Writing the draft as the plan takes shape" : done ? "Complete · review before using" : "Reading your guide line by line"}</small>
+          <strong>
+            {idle
+              ? idleTitle
+              : isGenerating && !content
+                ? "Class Connect is thinking"
+                : streaming
+                  ? "Class Connect is writing"
+                  : "Class Connect finished"}
+          </strong>
+          <small>
+            {idle
+              ? idleDescription
+              : isGenerating && !content
+                ? "Writing the draft as the plan takes shape"
+                : done
+                  ? "Complete · review before using"
+                  : "Reading your guide line by line"}
+          </small>
         </span>
-        {done && (
+        {done && content && (
           <button type="button" className="icon-button" onClick={replay} aria-label="Replay AI response">
             <RotateCcw size={15} />
           </button>

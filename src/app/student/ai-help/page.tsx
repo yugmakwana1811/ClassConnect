@@ -146,6 +146,31 @@ export default async function AIHelp({
               >
                 Your learning guide
               </h2>
+              <div
+                role="status"
+                aria-live="polite"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: ".65rem",
+                  padding: ".65rem .8rem",
+                  marginBottom: ".8rem",
+                  border: "1px solid rgba(115,87,216,.16)",
+                  borderRadius: 14,
+                  background: "linear-gradient(135deg, var(--violet-soft), var(--pink-soft))",
+                }}
+              >
+                <span className="ai-reader-orb" aria-hidden="true">
+                  <Sparkles size={15} />
+                </span>
+                <span style={{ display: "grid", gap: ".05rem", flex: 1 }}>
+                  <strong style={{ fontSize: ".8rem" }}>Reasoning path</strong>
+                  <span className="hint" style={{ fontSize: ".72rem" }}>
+                    Understand · organize · explain · check
+                  </span>
+                </span>
+                <span className="ai-reader-cursor" aria-hidden="true">▋</span>
+              </div>
               <AIResponseReader key={output.id} content={output.output} />
               <form action={saveGeneratedContentAction}>
                 <input type="hidden" name="id" value={output.id} />

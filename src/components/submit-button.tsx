@@ -5,12 +5,14 @@ export function SubmitButton({
   children,
   className = "btn btn-primary",
   pendingText = "Saving…",
+  generationPreview = false,
   confirmMessage,
   confirmWhenChecked,
 }: {
   children: React.ReactNode;
   className?: string;
   pendingText?: string;
+  generationPreview?: boolean;
   confirmMessage?: string;
   confirmWhenChecked?: string;
 }) {
@@ -33,6 +35,9 @@ export function SubmitButton({
           (!confirmWhenChecked || Boolean(checkedField?.checked));
         if (shouldConfirm && !window.confirm(confirmMessage!))
           event.preventDefault();
+        if (generationPreview && !event.defaultPrevented) {
+          window.dispatchEvent(new CustomEvent("class-connect:ai-generation-start"));
+        }
       }}
     >
       {pending && <LoaderCircle size={17} className="animate-spin" />}

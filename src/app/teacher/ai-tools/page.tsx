@@ -19,6 +19,7 @@ import {
 } from "@/app/actions";
 import { Alert, PageHeader, SafetyNote } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
+import { AIResponseReader } from "@/components/ai-response-reader";
 import { GradeSubjectFields } from "@/components/education-selects";
 import {
   aiProviderFallbackMessage,
@@ -193,7 +194,7 @@ export default async function AITools({
                 placeholder="e.g. Full explanations, worked examples, 10 practice questions and a complete answer key."
               />
             </label>
-            <SubmitButton pendingText="Creating your resource…">
+            <SubmitButton pendingText="Creating your resource…" generationPreview>
               <Sparkles size={16} /> Generate complete draft
             </SubmitButton>
             <p className="hint" style={{ margin: 0 }}>
@@ -264,6 +265,7 @@ export default async function AITools({
                   {aiProviderFallbackMessage(output.provider)}
                 </p>
               )}
+              <AIResponseReader key={output.id} content={output.output} />
               <form action={saveGeneratedContentAction}>
                 <input type="hidden" name="id" value={output.id} />
                 <label>
@@ -314,6 +316,11 @@ export default async function AITools({
                 textAlign: "center",
               }}
             >
+              <AIResponseReader
+                content=""
+                idleTitle="Your complete draft will appear here"
+                idleDescription="Start generating to see the draft plan and writing artifacts appear live."
+              />
               <div style={{ maxWidth: 430 }}>
                 <span
                   style={{

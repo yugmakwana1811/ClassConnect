@@ -146,21 +146,47 @@ export default async function AIHelp({
               >
                 Your learning guide
               </h2>
+              <div
+                role="status"
+                aria-live="polite"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: ".65rem",
+                  padding: ".65rem .8rem",
+                  marginBottom: ".8rem",
+                  border: "1px solid rgba(115,87,216,.16)",
+                  borderRadius: 14,
+                  background: "linear-gradient(135deg, var(--violet-soft), var(--pink-soft))",
+                }}
+              >
+                <span className="ai-reader-orb" aria-hidden="true">
+                  <Sparkles size={15} />
+                </span>
+                <span style={{ display: "grid", gap: ".05rem", flex: 1 }}>
+                  <strong style={{ fontSize: ".8rem" }}>Reasoning path</strong>
+                  <span className="hint" style={{ fontSize: ".72rem" }}>
+                    Understand · organize · explain · check
+                  </span>
+                </span>
+                <span className="ai-reader-cursor" aria-hidden="true">▋</span>
+              </div>
               <AIResponseReader key={output.id} content={output.output} />
               <form action={saveGeneratedContentAction}>
                 <input type="hidden" name="id" value={output.id} />
-                <textarea
-                  className="field"
-                  name="output"
-                  defaultValue={output.output}
-                  style={{ minHeight: 480, lineHeight: 1.65 }}
-                />
+                <label>
+                  <span className="label">Editable content</span>
+                  <textarea
+                    className="field"
+                    name="output"
+                    defaultValue={output.output}
+                    required
+                    style={{ minHeight: 480, lineHeight: 1.65 }}
+                  />
+                </label>
                 <input type="hidden" name="approved" value="off" />
-                <SubmitButton
-                  className="btn btn-secondary"
-                  pendingText="Saving notes…"
-                >
-                  <PencilLine size={16} /> Save my notes
+                <SubmitButton pendingText="Saving notes…">
+                  <PencilLine size={16} /> Save my edits
                 </SubmitButton>
               </form>
             </>

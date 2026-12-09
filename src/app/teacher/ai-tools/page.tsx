@@ -21,6 +21,7 @@ import { Alert, PageHeader, SafetyNote } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { AIResponseReader } from "@/components/ai-response-reader";
 import { GradeSubjectFields } from "@/components/education-selects";
+import { AIResponseReader } from "@/components/ai-response-reader";
 import {
   aiProviderFallbackMessage,
   aiProviderLabel,
@@ -265,6 +266,31 @@ export default async function AITools({
                   {aiProviderFallbackMessage(output.provider)}
                 </p>
               )}
+              <div
+                role="status"
+                aria-live="polite"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: ".65rem",
+                  padding: ".65rem .8rem",
+                  margin: ".8rem 0",
+                  border: "1px solid rgba(115,87,216,.16)",
+                  borderRadius: 14,
+                  background: "linear-gradient(135deg, var(--violet-soft), var(--pink-soft))",
+                }}
+              >
+                <span className="ai-reader-orb" aria-hidden="true">
+                  <Sparkles size={15} />
+                </span>
+                <span style={{ display: "grid", gap: ".05rem", flex: 1 }}>
+                  <strong style={{ fontSize: ".8rem" }}>Reasoning path</strong>
+                  <span className="hint" style={{ fontSize: ".72rem" }}>
+                    Understand · organize · explain · check
+                  </span>
+                </span>
+                <span className="ai-reader-cursor" aria-hidden="true">▋</span>
+              </div>
               <AIResponseReader key={output.id} content={output.output} />
               <form action={saveGeneratedContentAction}>
                 <input type="hidden" name="id" value={output.id} />

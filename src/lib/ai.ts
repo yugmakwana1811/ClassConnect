@@ -16,6 +16,38 @@ export type GenerateResult = { content: string; provider: string };
 const OPENROUTER_ENDPOINT =
   "https://openrouter.ai/api/v1/chat/completions" as const;
 
+type AIConnection = {
+  kind: "neon" | "openrouter";
+  endpoint: string;
+  token: string;
+  modelId: (model: AIModelConfig) => string;
+};
+
+function getAIConnection(): AIConnection | null {
+  const gatewayBaseUrl = process.env.NEON_AI_GATEWAY_BASE_URL?.trim();
+  const gatewayToken = process.env.NEON_AI_GATEWAY_TOKEN?.trim();
+  if (gatewayBaseUrl && gatewayToken) {
+    const base = gatewayBaseUrl.replace(/\/+$/, "");
+    return {
+      kind: "neon",
+      endpoint: `${base}${base.endsWith("/v1") ? "" : "/v1"}/chat/completions`,
+      token: gatewayToken,
+      modelId: (model) => model.gatewayId,
+    };
+  }
+
+  const openRouterKey = process.env.OPENROUTER_API_KEY?.trim();
+  if (openRouterKey) {
+    return {
+      kind: "openrouter",
+      endpoint: OPENROUTER_ENDPOINT,
+      token: openRouterKey,
+      modelId: (model) => model.id,
+    };
+  }
+  return null;
+}
+
 const label: Record<AIContentType, string> = {
   LESSON_PLAN: "Lesson plan",
   EXPLANATION: "Topic explanation",
@@ -165,10 +197,10 @@ function fallback(i: GenerateInput): string {
 export async function generateAI(
   input: GenerateInput,
 ): Promise<GenerateResult> {
-  const apiKey = process.env.OPENROUTER_API_KEY?.trim();
-  if (!apiKey) {
+  const connection = getAIConnection();
+  if (!connection) {
     console.error(
-      "[Class Connect AI] OPENROUTER_API_KEY is missing or empty in this deployment.",
+      "[Class Connect AI] No AI gateway credentials are configured in this deployment.",
     );
     return {
       content: fallback(input),
@@ -212,7 +244,7 @@ export async function generateAI(
   ].filter(Boolean).join("\n\n");
 
   const models = getAIModelCandidates(input);
-  const deadline = Date.now() + 240_000;
+  const deadline = Date.now() + 90_000;
   let failureCode = "unknown";
 
   for (let index = 0; index < models.length; index += 1) {
@@ -223,17 +255,16 @@ export async function generateAI(
       break;
     }
 
-    // Detailed revision resources need more time than short explanations.
-    // Reserve part of the invocation for the free-model fallback.
-    const reserveForFallbackMs = index < models.length - 1 ? 5_000 : 0;
+    // Keep interactive questions fast while reserving a short window for a fallback model.
+    const reserveForFallbackMs = index < models.length - 1 ? 3_000 : 0;
     const timeoutMs = Math.min(
-      input.type === "REVISION_HELP" ? 210_000 : 120_000,
+      input.type === "REVISION_HELP" ? 75_000 : 35_000,
       remainingMs - reserveForFallbackMs,
     );
 
     try {
       const content = await requestOpenRouter(
-        apiKey,
+        connection,
         model,
         systemPrompt,
         userPrompt,
@@ -241,7 +272,10 @@ export async function generateAI(
       );
       return {
         content,
-        provider: `openrouter:${model.id}`,
+        provider:
+          connection.kind === "neon"
+            ? `neon:${model.gatewayId}`
+            : `openrouter:${model.id}`,
       };
     } catch (error) {
       failureCode = failureCodeFor(error);
@@ -289,28 +323,30 @@ class OpenRouterError extends Error {
 }
 
 async function requestOpenRouter(
-  apiKey: string,
+  connection: AIConnection,
   model: AIModelConfig,
   systemPrompt: string,
   userPrompt: string,
   timeoutMs: number,
 ): Promise<string> {
-  const response = await fetch(OPENROUTER_ENDPOINT, {
+  const response = await fetch(connection.endpoint, {
     method: "POST",
     headers: {
-      Authorization: "Bearer " + apiKey,
+      Authorization: "Bearer " + connection.token,
       "Content-Type": "application/json",
       "X-Title": "Class Connect AI",
     },
     body: JSON.stringify({
-      model: model.id,
+      model: connection.modelId(model),
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: userPrompt },
       ],
       max_tokens: model.maxTokens,
       ...(model.reasoning ? { reasoning: model.reasoning } : {}),
-      provider: { allow_fallbacks: true },
+      ...(connection.kind === "openrouter"
+        ? { provider: { allow_fallbacks: true } }
+        : {}),
       temperature: model.temperature,
     }),
     signal: AbortSignal.timeout(timeoutMs),
@@ -343,8 +379,11 @@ async function requestOpenRouter(
     const noAllowedProviders =
       /no allowed providers/i.test(rawMessage) ||
       metadata.failed_routing_step === "Filter by Allowed Providers";
+    const gatewayUnavailable = /AI Gateway is not enabled/i.test(rawMessage);
     const failureCode = noAllowedProviders
       ? "provider-not-allowed"
+      : gatewayUnavailable
+        ? "gateway-unavailable"
       : accountWideLimit || response.status === 429
         ? "rate-limited"
         : response.status === 401
@@ -357,9 +396,12 @@ async function requestOpenRouter(
     // Provider/model restrictions may be specific to Nemotron. Give the
     // configured OpenRouter free-model router a chance before falling back.
     const stopFailover =
-      response.status === 401 || response.status === 402 || accountWideLimit;
+      response.status === 401 ||
+      response.status === 402 ||
+      accountWideLimit ||
+      gatewayUnavailable;
     throw new OpenRouterError(
-      "OpenRouter request failed (" +
+      "AI provider request failed (" +
         response.status +
         (limitSource ? ", " + limitSource : "") +
         "): " +

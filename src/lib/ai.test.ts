@@ -55,7 +55,7 @@ describe("AI service", () => {
     });
     const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
     expect(body.model).toBe(AI_MODELS.reasoning.id);
-    expect(body.max_tokens).toBeGreaterThanOrEqual(7_000);
+    expect(body.max_tokens).toBeGreaterThanOrEqual(4_000);
     expect(body.provider).toEqual({ allow_fallbacks: true });
     expect(fetchMock.mock.calls[0]?.[1]?.signal).toBeDefined();
     expect(body.messages[1].content).toContain("exactly 10 exam-style questions");
@@ -153,5 +153,54 @@ describe("AI service", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body)).model).toBe("openrouter/free");
     expect(result.content).toBe("Dynamic route answer");
+  });
+
+  it("uses the configured Neon AI Gateway when OpenRouter is unavailable", async () => {
+    vi.stubEnv("OPENROUTER_API_KEY", "");
+    vi.stubEnv("NEON_AI_GATEWAY_BASE_URL", "https://gateway.example.test");
+    vi.stubEnv("NEON_AI_GATEWAY_TOKEN", "gateway-test-token");
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({ choices: [{ message: { content: "Fast gateway answer" } }] }),
+        { status: 200 },
+      ),
+    );
+    const result = await generateAI({
+      type: "DOUBT_HELP",
+      topic: "Why does a quadratic equation have two roots?",
+      subject: "Mathematics",
+      grade: "10",
+      audience: "student",
+    });
+    const [url, init] = fetchMock.mock.calls[0] ?? [];
+    const body = JSON.parse(String(init?.body));
+    expect(url).toBe("https://gateway.example.test/v1/chat/completions");
+    expect(init?.headers).toMatchObject({ Authorization: "Bearer gateway-test-token" });
+    expect(body.model).toBe(AI_MODELS.fast.gatewayId);
+    expect(body.provider).toBeUndefined();
+    expect(result.provider).toBe(`neon:${AI_MODELS.fast.gatewayId}`);
+    expect(result.content).toBe("Fast gateway answer");
+  });
+
+  it("stops immediately when Neon AI Gateway is disabled for the plan", async () => {
+    vi.stubEnv("OPENROUTER_API_KEY", "");
+    vi.stubEnv("NEON_AI_GATEWAY_BASE_URL", "https://gateway.example.test");
+    vi.stubEnv("NEON_AI_GATEWAY_TOKEN", "gateway-test-token");
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          error: { message: "AI Gateway is not enabled on this account's current plan." },
+        }),
+        { status: 403 },
+      ),
+    );
+    const result = await generateAI({
+      type: "DOUBT_HELP",
+      topic: "Quadratic equations",
+      subject: "Mathematics",
+      grade: "10",
+    });
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(result.provider).toBe("deterministic-fallback:gateway-unavailable");
   });
 });

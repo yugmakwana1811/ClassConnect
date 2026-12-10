@@ -299,7 +299,7 @@ function maxTokensForType(type: AIContentType): number {
     case "QUIZ":
       return 4_500;
     case "REVISION_HELP":
-      return 6_000;
+      return 7_000;
     case "FEEDBACK":
       return 1_800;
     default:

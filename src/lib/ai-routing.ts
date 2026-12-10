@@ -59,11 +59,18 @@ export function selectAIModel(input: RoutingInput): AIModelConfig {
 
 export function getAIModelCandidates(input: RoutingInput): AIModelConfig[] {
   const primary = selectAIModel(input);
-  const secondary =
-    primary.id === AI_MODELS.reasoning.id
-      ? AI_MODELS.balanced
-      : AI_MODELS.reasoning;
-  const all = [primary, secondary, AI_MODELS.freeRouter];
+  const isQuickAnswer =
+    input.type === "DOUBT_HELP" ||
+    input.type === "EXPLANATION" ||
+    input.type === "ANNOUNCEMENT";
+
+  // Short questions should not wait behind the very large Nemotron model.
+  // Let OpenRouter choose an available free, low-latency model first, while
+  // retaining the subject-matched model as a fallback.
+  const all = isQuickAnswer
+    ? [AI_MODELS.freeRouter, primary, AI_MODELS.reasoning]
+    : [primary, AI_MODELS.freeRouter];
+
   return all.filter(
     (model, index) =>
       all.findIndex((candidate) => candidate.id === model.id) === index,

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useCallback } from "react";
 import type { ReactNode } from "react";
 import { FloatingTooltip } from "./floating-tooltip";
 
@@ -15,6 +16,10 @@ export function AppNavLink({
   icon: ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const prefetchRoute = useCallback(() => {
+    router.prefetch(href);
+  }, [href, router]);
   const isOverview = href === "/teacher" || href === "/student";
   const active = isOverview ? pathname === href : pathname.startsWith(href);
 
@@ -22,7 +27,9 @@ export function AppNavLink({
     <Link
       className="nav-link"
       href={href}
-      prefetch={true}
+      prefetch={false}
+      onPointerEnter={prefetchRoute}
+      onFocus={prefetchRoute}
       aria-label={label}
       aria-current={active ? "page" : undefined}
     >

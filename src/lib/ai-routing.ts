@@ -2,6 +2,7 @@ import { isCbseLanguageSubject } from "./education";
 
 export type AIModelConfig = {
   id: string;
+  gatewayId: string;
   label: string;
   maxTokens: number;
   reasoning: { max_tokens: number; exclude: boolean } | null;
@@ -9,31 +10,43 @@ export type AIModelConfig = {
 };
 
 export const AI_MODELS = {
+  fast: {
+    id: "nvidia/nemotron-3.5-lightning:free",
+    gatewayId: "gemini-3-flash",
+    label: "Fast learning assistant",
+    maxTokens: 2_400,
+    reasoning: null,
+    temperature: 0.25,
+  },
   reasoning: {
     id: "nvidia/nemotron-3-ultra-550b-a55b:free",
+    gatewayId: "gpt-5-mini",
     label: "Nemotron 3 Ultra",
-    maxTokens: 7_000,
+    maxTokens: 4_200,
     reasoning: { max_tokens: 1_024, exclude: true },
     temperature: 0.25,
   },
   balanced: {
     id: "nvidia/nemotron-3-ultra-550b-a55b:free",
+    gatewayId: "gemini-3-flash",
     label: "Nemotron 3 Ultra",
-    maxTokens: 7_000,
+    maxTokens: 4_200,
     reasoning: null,
     temperature: 0.35,
   },
   language: {
     id: "nvidia/nemotron-3-ultra-550b-a55b:free",
+    gatewayId: "gemini-3-flash",
     label: "Nemotron 3 Ultra",
-    maxTokens: 7_000,
+    maxTokens: 4_200,
     reasoning: null,
     temperature: 0.4,
   },
   freeRouter: {
     id: "openrouter/free",
+    gatewayId: "gemini-3-flash",
     label: "OpenRouter Free Models Router",
-    maxTokens: 7_000,
+    maxTokens: 3_000,
     reasoning: null,
     temperature: 0.35,
   },
@@ -49,8 +62,8 @@ const languageHumanitiesPattern =
 
 export function selectAIModel(input: RoutingInput): AIModelConfig {
   const value = input.subject + " " + input.topic;
-  if (input.type === "ANNOUNCEMENT") return AI_MODELS.language;
-  if (isCbseLanguageSubject(input.subject)) return AI_MODELS.language;
+  if (["DOUBT_HELP", "EXPLANATION", "ANNOUNCEMENT", "FEEDBACK"].includes(input.type)) return AI_MODELS.fast;
+  if (isCbseLanguageSubject(input.subject)) return AI_MODELS.fast;
   if (commercePattern.test(value)) return AI_MODELS.balanced;
   if (languageHumanitiesPattern.test(value)) return AI_MODELS.language;
   if (stemPattern.test(value)) return AI_MODELS.reasoning;
@@ -60,7 +73,9 @@ export function selectAIModel(input: RoutingInput): AIModelConfig {
 export function getAIModelCandidates(input: RoutingInput): AIModelConfig[] {
   const primary = selectAIModel(input);
   const secondary =
-    primary.id === AI_MODELS.reasoning.id
+    primary.id === AI_MODELS.fast.id
+      ? AI_MODELS.freeRouter
+      : primary.id === AI_MODELS.reasoning.id
       ? AI_MODELS.balanced
       : AI_MODELS.reasoning;
   const all = [primary, secondary, AI_MODELS.freeRouter];
@@ -108,6 +123,8 @@ export function aiProviderFallbackMessage(provider: string): string {
 export function aiProviderLabel(provider: string): string {
   if (isOfflineAIProvider(provider))
     return "Offline template · not a live AI reply";
+  if (provider.startsWith("neon:"))
+    return "Neon AI Gateway · " + provider.slice("neon:".length);
   const modelId = provider.startsWith("openrouter:")
     ? provider.slice("openrouter:".length)
     : provider;

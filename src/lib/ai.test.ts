@@ -55,13 +55,33 @@ describe("AI service", () => {
     });
     const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
     expect(body.model).toBe(AI_MODELS.reasoning.id);
-    expect(body.max_tokens).toBeGreaterThanOrEqual(7_000);
+    expect(body.max_tokens).toBe(7_000);
     expect(body.provider).toEqual({ allow_fallbacks: true });
     expect(fetchMock.mock.calls[0]?.[1]?.signal).toBeDefined();
     expect(body.messages[1].content).toContain("exactly 10 exam-style questions");
     expect(body.messages[1].content).toContain("complete answer key");
     expect(body.messages[1].content).toContain("Revenue Deficit");
     expect(result.content).toBe("Complete revision guide");
+  });
+
+  it("uses the fast free-model router with a compact budget for short doubts", async () => {
+    vi.stubEnv("OPENROUTER_API_KEY", "test-key-not-a-real-secret");
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({ choices: [{ message: { content: "A concise doubt answer" } }] }),
+        { status: 200 },
+      ),
+    );
+    await generateAI({
+      type: "DOUBT_HELP",
+      topic: "Sacrificing ratio",
+      subject: "Accountancy",
+      grade: "12",
+      audience: "student",
+    });
+    const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
+    expect(body.model).toBe("openrouter/free");
+    expect(body.max_tokens).toBe(1_800);
   });
 
   it("fails over after an upstream provider error", async () => {
@@ -124,7 +144,7 @@ describe("AI service", () => {
         { status: 200 },
       ));
     const result = await generateAI({
-      type: "EXPLANATION",
+      type: "NOTES",
       topic: "Government Budget",
       subject: "Economics",
       grade: "12",
@@ -145,7 +165,7 @@ describe("AI service", () => {
         { status: 200 },
       ));
     const result = await generateAI({
-      type: "EXPLANATION",
+      type: "NOTES",
       topic: "Electricity",
       subject: "Physics",
       grade: "10",

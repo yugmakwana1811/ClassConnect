@@ -212,33 +212,50 @@ export async function generateAI(
   ].filter(Boolean).join("\n\n");
 
   const models = getAIModelCandidates(input);
-  const deadline = Date.now() + 240_000;
+  const isQuickAnswer =
+    input.type === "DOUBT_HELP" ||
+    input.type === "EXPLANATION" ||
+    input.type === "ANNOUNCEMENT";
+  const totalBudgetMs = input.type === "REVISION_HELP" ? 150_000 : 75_000;
+  const deadline = Date.now() + totalBudgetMs;
   let failureCode = "unknown";
 
   for (let index = 0; index < models.length; index += 1) {
     const model = models[index]!;
     const remainingMs = deadline - Date.now();
-    if (remainingMs <= 5_000) {
+    if (remainingMs <= 2_000) {
       failureCode = "timeout";
       break;
     }
 
-    // Detailed revision resources need more time than short explanations.
-    // Reserve part of the invocation for the free-model fallback.
-    const reserveForFallbackMs = index < models.length - 1 ? 5_000 : 0;
-    const timeoutMs = Math.min(
-      input.type === "REVISION_HELP" ? 210_000 : 120_000,
-      remainingMs - reserveForFallbackMs,
+    // Bound each provider attempt so one slow free endpoint cannot hold the
+    // form submission for minutes. Keep a short reserve for model failover.
+    const reserveForFallbackMs = index < models.length - 1 ? 8_000 : 0;
+    const perAttemptLimitMs = isQuickAnswer
+      ? 35_000
+      : input.type === "REVISION_HELP"
+        ? 120_000
+        : 65_000;
+    const timeoutMs = Math.max(
+      2_000,
+      Math.min(perAttemptLimitMs, remainingMs - reserveForFallbackMs),
     );
+    const startedAt = Date.now();
 
     try {
       const content = await requestOpenRouter(
         apiKey,
-        model,
+        { ...model, maxTokens: maxTokensForType(input.type) },
         systemPrompt,
         userPrompt,
         timeoutMs,
       );
+      console.info("[Class Connect AI] Generation completed.", {
+        modelId: model.id,
+        type: input.type,
+        durationMs: Date.now() - startedAt,
+        outputCharacters: content.length,
+      });
       return {
         content,
         provider: `openrouter:${model.id}`,
@@ -247,6 +264,8 @@ export async function generateAI(
       failureCode = failureCodeFor(error);
       console.error("[Class Connect AI] OpenRouter model request failed.", {
         modelId: model.id,
+        type: input.type,
+        durationMs: Date.now() - startedAt,
         failureCode,
         error: error instanceof Error ? error.message : "Unknown provider error",
       });
@@ -262,6 +281,30 @@ export async function generateAI(
     content: fallback(input),
     provider: `deterministic-fallback:${failureCode}`,
   };
+}
+
+function maxTokensForType(type: AIContentType): number {
+  switch (type) {
+    case "DOUBT_HELP":
+      return 1_800;
+    case "EXPLANATION":
+      return 2_600;
+    case "ANNOUNCEMENT":
+      return 900;
+    case "NOTES":
+    case "REVISION_SHEET":
+    case "LESSON_PLAN":
+      return 3_600;
+    case "QUESTIONS":
+    case "QUIZ":
+      return 4_500;
+    case "REVISION_HELP":
+      return 7_000;
+    case "FEEDBACK":
+      return 1_800;
+    default:
+      return 3_000;
+  }
 }
 
 function failureCodeFor(error: unknown): string {

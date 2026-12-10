@@ -105,6 +105,8 @@ export function aiProviderFallbackMessage(provider: string): string {
       return "OpenRouter rejected the API key. Replace the key in the Vercel Production environment and redeploy.";
     case "account-or-billing-limit":
       return "OpenRouter blocked the request because of an account or billing restriction.";
+    case "gateway-unavailable":
+      return "Neon AI Gateway is not enabled on the current account plan. Class Connect used its fast editable offline template.";
     case "timeout":
       return "The live model did not finish within the request time limit. Class Connect tried its configured fallback before using this template.";
     case "upstream-unavailable":

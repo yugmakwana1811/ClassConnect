@@ -379,8 +379,11 @@ async function requestOpenRouter(
     const noAllowedProviders =
       /no allowed providers/i.test(rawMessage) ||
       metadata.failed_routing_step === "Filter by Allowed Providers";
+    const gatewayUnavailable = /AI Gateway is not enabled/i.test(rawMessage);
     const failureCode = noAllowedProviders
       ? "provider-not-allowed"
+      : gatewayUnavailable
+        ? "gateway-unavailable"
       : accountWideLimit || response.status === 429
         ? "rate-limited"
         : response.status === 401
@@ -393,7 +396,10 @@ async function requestOpenRouter(
     // Provider/model restrictions may be specific to Nemotron. Give the
     // configured OpenRouter free-model router a chance before falling back.
     const stopFailover =
-      response.status === 401 || response.status === 402 || accountWideLimit;
+      response.status === 401 ||
+      response.status === 402 ||
+      accountWideLimit ||
+      gatewayUnavailable;
     throw new OpenRouterError(
       "AI provider request failed (" +
         response.status +

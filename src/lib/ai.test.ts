@@ -181,4 +181,26 @@ describe("AI service", () => {
     expect(result.provider).toBe(`neon:${AI_MODELS.fast.gatewayId}`);
     expect(result.content).toBe("Fast gateway answer");
   });
+
+  it("stops immediately when Neon AI Gateway is disabled for the plan", async () => {
+    vi.stubEnv("OPENROUTER_API_KEY", "");
+    vi.stubEnv("NEON_AI_GATEWAY_BASE_URL", "https://gateway.example.test");
+    vi.stubEnv("NEON_AI_GATEWAY_TOKEN", "gateway-test-token");
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          error: { message: "AI Gateway is not enabled on this account's current plan." },
+        }),
+        { status: 403 },
+      ),
+    );
+    const result = await generateAI({
+      type: "DOUBT_HELP",
+      topic: "Quadratic equations",
+      subject: "Mathematics",
+      grade: "10",
+    });
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(result.provider).toBe("deterministic-fallback:gateway-unavailable");
+  });
 });

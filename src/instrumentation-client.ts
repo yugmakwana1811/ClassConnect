@@ -26,4 +26,10 @@ if (typeof window !== "undefined") {
   } else {
     window.setTimeout(runDatabaseWarmup, 700);
   }
+
+  // Neon suspends idle Hobby computes. Keep an active workspace warm without
+  // blocking navigation or adding a paid Vercel cron requirement.
+  window.setInterval(() => {
+    if (document.visibilityState === "visible") runDatabaseWarmup();
+  }, 240_000);
 }

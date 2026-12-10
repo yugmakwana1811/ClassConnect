@@ -5,7 +5,11 @@ export async function GET() {
   const storageConfigured = Boolean(
     process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN,
   );
-  const aiConfigured = Boolean(process.env.OPENROUTER_API_KEY?.trim());
+  const aiConfigured = Boolean(
+    (process.env.NEON_AI_GATEWAY_BASE_URL?.trim() &&
+      process.env.NEON_AI_GATEWAY_TOKEN?.trim()) ||
+      process.env.OPENROUTER_API_KEY?.trim(),
+  );
   return Response.json(
     {
       status: database.ok ? "ready" : "degraded",

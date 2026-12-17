@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { BookOpen } from "lucide-react";
 
 export function LoadingScreen({
   compact = false,
@@ -7,50 +7,24 @@ export function LoadingScreen({
 }) {
   if (compact) {
     return (
-      <div
-        className="route-loading"
-        role="status"
-        aria-live="polite"
-        aria-busy="true"
-      >
+      <div className="route-loading" role="status" aria-live="polite" aria-busy="true">
         <span className="route-loading-indicator" aria-hidden="true" />
-        <span>Loading workspace…</span>
+        <span>Getting your classroom ready…</span>
       </div>
     );
   }
 
   return (
-    <div className="loading-screen" role="status" aria-live="polite" aria-busy="true">
-      <div className="loading-glow loading-glow-one" aria-hidden="true" />
-      <div className="loading-glow loading-glow-two" aria-hidden="true" />
-
-      <div className="loading-panel">
-        <div className="loading-brand" aria-hidden="true">
-          <span className="loading-brand-mark">
-            <Sparkles size={22} strokeWidth={2.2} />
-          </span>
-          <span className="loading-brand-name">
-            Class Connect
-          </span>
+    <div className="loading-screen cc-loading-screen" role="status" aria-live="polite" aria-busy="true">
+      <div className="cc-loading-panel">
+        <div className="cc-loading-brand">
+          <span className="cc-loading-symbol"><BookOpen size={23} /></span>
+          <span>Class Connect</span>
         </div>
-
-        <div className="loading-orbit" aria-hidden="true">
-          <span className="loading-orbit-ring" />
-          <span className="loading-orbit-core">
-            <Sparkles size={24} strokeWidth={2} />
-          </span>
-          <span className="loading-orbit-dot loading-orbit-dot-one" />
-          <span className="loading-orbit-dot loading-orbit-dot-two" />
-        </div>
-
-        <div className="loading-copy">
-          <strong>Workspace loading</strong>
-          <span>Bringing your classes, insights, and tools into focus.</span>
-        </div>
-
-        <div className="loading-progress" aria-hidden="true">
-          <span />
-        </div>
+        <div className="cc-loading-rule" aria-hidden="true"><span /></div>
+        <strong>Setting out your classroom</strong>
+        <span className="cc-loading-caption">Your classes and tools are on their way.</span>
+        <div className="cc-loading-dots" aria-hidden="true"><i /><i /><i /></div>
         <span className="sr-only">Loading Class Connect. Please wait.</span>
       </div>
     </div>

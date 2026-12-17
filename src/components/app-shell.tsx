@@ -27,21 +27,21 @@ type LinkItem = { href: string; label: string; icon: LucideIcon };
 type LinkGroup = { label: string; items: LinkItem[] };
 const teacherGroups: LinkGroup[] = [
   {
-    label: "Workspace",
+    label: "My desk",
     items: [
       { href: "/teacher", label: "Overview", icon: Home },
       { href: "/teacher/classes", label: "Classes", icon: Users },
     ],
   },
   {
-    label: "Plan & teach",
+    label: "Prepare & share",
     items: [
       { href: "/teacher/ai-tools", label: "AI studio", icon: Bot },
       { href: "/teacher/resources", label: "Resources", icon: Library },
     ],
   },
   {
-    label: "Assess",
+    label: "Check learning",
     items: [
       { href: "/teacher/assignments", label: "Assignments", icon: FileText },
       { href: "/teacher/quizzes", label: "Quizzes", icon: FileQuestion },
@@ -49,7 +49,7 @@ const teacherGroups: LinkGroup[] = [
     ],
   },
   {
-    label: "Operations",
+    label: "Keep in touch",
     items: [
       { href: "/teacher/announcements", label: "Announcements", icon: Megaphone },
       { href: "/teacher/attendance", label: "Attendance", icon: CalendarCheck },
@@ -70,7 +70,7 @@ const studentGroups: LinkGroup[] = [
     ],
   },
   {
-    label: "Learning",
+    label: "Classwork",
     items: [
       { href: "/student/assignments", label: "Assignments", icon: FileText },
       { href: "/student/quizzes", label: "Quizzes", icon: BookOpen },
@@ -78,7 +78,7 @@ const studentGroups: LinkGroup[] = [
     ],
   },
   {
-    label: "Support & insights",
+    label: "Extra help",
     items: [
       { href: "/student/ai-help", label: "AI study help", icon: Bot },
       { href: "/student/analytics", label: "Progress", icon: ChartNoAxesCombined },
@@ -101,11 +101,11 @@ export function AppShell({
     links[links.length - 1],
   ];
   return (
-    <div className="shell">
+    <div className={`shell shell-${user.role.toLowerCase()}`}>
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>
-      <aside className="sidebar">
+      <aside className={`sidebar sidebar-${user.role.toLowerCase()}`}>
         <div className="sidebar-brand">
           <Logo />
           <span className="workspace-chip">
@@ -147,7 +147,7 @@ export function AppShell({
       <main className="shell-main" id="main-content">
         <header className="topbar">
           <span className="topbar-role">
-            {user.role === "TEACHER" ? "Teacher workspace" : "Student workspace"}
+            {user.role === "TEACHER" ? "The teacher’s room" : "Your learning desk"}
           </span>
           <div className="topbar-greeting">
             <strong>
@@ -160,7 +160,7 @@ export function AppShell({
               , {user.name.split(" ")[0]}
             </strong>
             <div className="hint hide-mobile">
-              Smart Teaching. Faster Feedback. Better Learning.
+              {user.role === "TEACHER" ? "A little more time for good teaching." : "One step at a time. You’ve got this."}
             </div>
           </div>
           <div className="topbar-actions">

@@ -4,7 +4,6 @@ import {
   ArrowRight,
   BookOpen,
   CalendarDays,
-  CheckCircle2,
   ClipboardCheck,
   FileText,
   Library,

@@ -63,7 +63,7 @@ const teacherGroups: LinkGroup[] = [
 ];
 const studentGroups: LinkGroup[] = [
   {
-    label: "Workspace",
+    label: "My desk",
     items: [
       { href: "/student", label: "Overview", icon: Home },
       { href: "/student/classes", label: "My classes", icon: School },

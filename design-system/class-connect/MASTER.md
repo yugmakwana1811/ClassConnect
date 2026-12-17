@@ -1,60 +1,57 @@
 # Class Connect Design System
 
-> A joyful, welcoming classroom companion with the craft and finish of a thoughtfully designed consumer product.
+> A welcoming digital classroom with the warmth of a well-kept school notebook, the clarity of a good teacher, and the character of a small independent publication.
 
 ## Design direction
 
-**Personality:** playful, elegant, curious, optimistic, and human.
+**Personality:** playful, warm, quietly confident, curious, and human.
 
-**Core principle:** make every screen feel inviting to explore. Use expressive colour, clear hierarchy, warm language, and small moments of delight without distracting from teaching and learning.
+**Visual idea:** a classroom journal, not a corporate dashboard. Use warm paper tones, forest green, clay, muted gold, real classroom photography, editorial serif headlines, and layouts with a little asymmetry.
+
+**Core principle:** make the actual work and people the focus. Avoid decorative UI that could be swapped into any AI product.
 
 ## Colour
 
-- Ink: `#302943`
-- Canvas: `#FBF8F4`
-- Surface: `#FFFDFB`
-- Brand violet: `#8061C9`
-- Soft pink: `#E78AA9`
-- Fresh teal: `#398B83`
-- Warm gold: `#B98237`
-- Soft lavender: `#F2EDFF`
-- Soft mint: `#E6F4F0`
-- Soft blush: `#FFF0F1`
+- Ink: `#2E392F`
+- Secondary text: `#4E5C4E`
+- Canvas: `#FBF7EE`
+- Surface: `#FFFDF8`
+- Border: `#E5DECE`
+- Forest: `#345540`
+- Sage: `#EAF1E6`
+- Clay: `#BD725A`
+- Butter: `#F8F0DC`
+- Soft blue: `#E5EDF0`
 
-Use a warm neutral foundation with a recognisable violet-pink-teal palette. Give different feature areas their own gentle accent while keeping text contrast strong. Gradients should be used selectively for brand moments and primary actions, not every surface.
+Use a warm neutral base and a small, repeatable palette. Avoid purple-pink-blue gradient combinations as the default visual language. Colour should help people understand the page, not decorate every surface.
 
 ## Typography
 
-Use the existing system sans-serif stack for interface text. Use the existing display serif for expressive landing-page headlines where appropriate. Prefer friendly sentence case, strong but readable headings, and concise human copy. Avoid excessive all-caps labels and generic AI-product language.
+Use the system sans-serif stack for interface controls and readable body copy. Use Georgia or the existing editorial serif stack for distinctive headings. Prefer sentence case, natural language, and a clear contrast between headline and supporting text. Avoid excessive letter spacing and all-caps labels.
 
-## Layout and spacing
+## Layout
 
-- Keep a consistent page grid and generous breathing room.
-- Use an 8px spacing rhythm where practical.
-- Create visual rhythm with varied section layouts, not endless identical cards.
-- Make key actions easy to spot and secondary actions easy to discover.
-- Design mobile layouts intentionally, not as compressed desktop screens.
+- Design each page around its primary task, not a row of generic metric cards.
+- Use asymmetry, editorial section breaks, photography, and varied content widths to create rhythm.
+- Teacher and student workspaces should have different information hierarchies.
+- Use whitespace deliberately; do not wrap every piece of information in a card.
+- Build mobile layouts intentionally at 375px and wider.
 
 ## Components
 
-- Cards: soft 16–18px radii, subtle borders, gentle shadows, and restrained hover lift.
-- Buttons: friendly rounded corners, clear labels, confident colour, and tactile pressed states.
-- Inputs: rounded, calm, and clearly labelled with visible focus and validation.
-- Navigation: deep plum workspace rail with a warm, unmistakable active state.
-- Status: combine concise text and semantic colour; never rely on colour alone.
-- Empty states: helpful, warm, and action-oriented rather than blank or robotic.
+- Surfaces: warm white, fine borders, modest radii, subtle shadows only where useful.
+- Buttons: forest green for primary actions; clay or gold for occasional emphasis.
+- Navigation: deep forest rail, cream active state, readable labels.
+- Empty states: speak plainly and give the next useful action.
+- AI affordances: use sparingly and only where AI is actually involved. Do not use sparkle motifs as a general brand symbol.
 
-## Motion and discovery
+## Photography and illustration
 
-Use short, purposeful transitions, gentle hover feedback, and occasional floating or reveal motion for decorative elements. Make the experience feel responsive and rewarding, never slow or distracting. Respect `prefers-reduced-motion` and keep all content immediately accessible.
+Use authentic classroom and work imagery that explains the product. Avoid fake dashboard mockups, invented performance numbers, ornamental 3D blobs, and floating metric chips. Illustrations should have a hand-made editorial feel rather than a generic AI gradient aesthetic.
 
-## Avoid
+## Motion
 
-- Corporate enterprise-dashboard styling.
-- Generic AI-generated SaaS layouts and repetitive card grids.
-- Neon overload, excessive gradients, or glass effects on every surface.
-- Decorative animation that delays access to content.
-- Empty marketing claims, robotic microcopy, or emoji as interface icons.
+Use subtle transitions for actions and navigation. Motion should never be required to understand a screen or delay access to content. Respect `prefers-reduced-motion`.
 
 ## Accessibility and responsive checks
 
@@ -62,4 +59,4 @@ Use short, purposeful transitions, gentle hover feedback, and occasional floatin
 - Provide visible keyboard focus and clear interactive states.
 - Keep touch targets usable on mobile.
 - Verify layouts at 375px, 768px, 1024px, and 1440px.
-- Prevent horizontal overflow and content being hidden behind fixed navigation.
+- Prevent horizontal overflow and content hidden behind fixed navigation.

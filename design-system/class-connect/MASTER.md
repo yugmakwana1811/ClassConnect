@@ -1,68 +1,65 @@
 # Class Connect Design System
 
-> A practical visual system for a trusted classroom product. The interface should feel designed by a thoughtful product team: clear, calm, specific, and useful before it feels decorative.
+> A joyful, welcoming classroom companion with the craft and finish of a thoughtfully designed consumer product.
 
 ## Design direction
 
-**Personality:** editorial, considered, approachable, academically credible.
+**Personality:** playful, elegant, curious, optimistic, and human.
 
-**Core principle:** make real classroom work the visual focus. Use hierarchy, alignment, whitespace, and clear language instead of ornamental effects.
+**Core principle:** make every screen feel inviting to explore. Use expressive colour, clear hierarchy, warm language, and small moments of delight without distracting from teaching and learning.
 
 ## Colour
 
-- Ink: `#202D3D`
-- Secondary text: `#465567`
-- Muted text: `#687687`
-- Canvas: `#F6F7F5`
-- Surface: `#FFFFFF`
-- Border: `#E0E5E1`
-- Brand navy: `#263B4A`
-- Teal accent: `#34766F`
-- Soft teal: `#EAF2EF`
-- Error: use the existing semantic destructive tokens.
+- Ink: `#302943`
+- Canvas: `#FBF8F4`
+- Surface: `#FFFDFB`
+- Brand violet: `#8061C9`
+- Soft pink: `#E78AA9`
+- Fresh teal: `#398B83`
+- Warm gold: `#B98237`
+- Soft lavender: `#F2EDFF`
+- Soft mint: `#E6F4F0`
+- Soft blush: `#FFF0F1`
 
-Use colour to communicate hierarchy and state. Keep most screens neutral; reserve teal for active states, primary actions, and meaningful progress. Avoid rainbow accents and gradients as decoration.
+Use a warm neutral foundation with a recognisable violet-pink-teal palette. Give different feature areas their own gentle accent while keeping text contrast strong. Gradients should be used selectively for brand moments and primary actions, not every surface.
 
 ## Typography
 
-Use the system sans-serif stack already loaded by the application. Prefer readable sentence case, moderate weights, and restrained letter spacing. Use serif display type only where it improves editorial hierarchy on the public landing page. Avoid oversized all-caps labels and excessive font-weight contrast.
+Use the existing system sans-serif stack for interface text. Use the existing display serif for expressive landing-page headlines where appropriate. Prefer friendly sentence case, strong but readable headings, and concise human copy. Avoid excessive all-caps labels and generic AI-product language.
 
 ## Layout and spacing
 
-- Align content to a consistent page grid.
+- Keep a consistent page grid and generous breathing room.
 - Use an 8px spacing rhythm where practical.
-- Keep dashboard content comfortably readable at common laptop widths.
-- Prefer one clear primary action per section.
-- Use whitespace and section headings to group information rather than wrapping every item in a card.
-- Tables and dense operational information should remain compact and scannable.
+- Create visual rhythm with varied section layouts, not endless identical cards.
+- Make key actions easy to spot and secondary actions easy to discover.
+- Design mobile layouts intentionally, not as compressed desktop screens.
 
 ## Components
 
-- Cards: white, subtle 1px border, 10px radius, no permanent heavy shadow.
-- Buttons: 8px radius, clear labels, restrained hover states, visible focus.
-- Inputs: 8px radius, clear labels and validation states.
-- Navigation: stable, quiet, and explicit; active state must be obvious without bright gradients.
-- Status: use text plus a restrained semantic colour; never rely on colour alone.
+- Cards: soft 16–18px radii, subtle borders, gentle shadows, and restrained hover lift.
+- Buttons: friendly rounded corners, clear labels, confident colour, and tactile pressed states.
+- Inputs: rounded, calm, and clearly labelled with visible focus and validation.
+- Navigation: deep plum workspace rail with a warm, unmistakable active state.
+- Status: combine concise text and semantic colour; never rely on colour alone.
+- Empty states: helpful, warm, and action-oriented rather than blank or robotic.
 
-## Motion
+## Motion and discovery
 
-Motion is functional, not theatrical. Use short transitions for hover, focus, and disclosure. Avoid parallax, floating decorative objects, animated text gradients, excessive stagger, and motion that delays access to content. Respect `prefers-reduced-motion`.
+Use short, purposeful transitions, gentle hover feedback, and occasional floating or reveal motion for decorative elements. Make the experience feel responsive and rewarding, never slow or distracting. Respect `prefers-reduced-motion` and keep all content immediately accessible.
 
 ## Avoid
 
-- Glassmorphism and blurred panels as a default surface.
-- Decorative gradient backgrounds and neon accent combinations.
-- Oversized ghost typography, floating metric chips, and unnecessary orbs.
-- Repeated cards inside cards.
-- Generic marketing claims and filler copy.
-- Emoji used as interface icons.
-- Hover effects that move surrounding content.
-- Animations that obscure or delay important information.
+- Corporate enterprise-dashboard styling.
+- Generic AI-generated SaaS layouts and repetitive card grids.
+- Neon overload, excessive gradients, or glass effects on every surface.
+- Decorative animation that delays access to content.
+- Empty marketing claims, robotic microcopy, or emoji as interface icons.
 
 ## Accessibility and responsive checks
 
 - Maintain at least 4.5:1 contrast for normal text.
-- Provide visible keyboard focus.
+- Provide visible keyboard focus and clear interactive states.
 - Keep touch targets usable on mobile.
 - Verify layouts at 375px, 768px, 1024px, and 1440px.
 - Prevent horizontal overflow and content being hidden behind fixed navigation.
